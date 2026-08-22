@@ -1,4 +1,4 @@
-package com.ecommerce.shopee.service;
+package com.ecommerce.shopee.category.service;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,8 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.ecommerce.shopee.model.Category;
-import com.ecommerce.shopee.repository.CategoryRepository;
+import com.ecommerce.shopee.category.model.Category;
+import com.ecommerce.shopee.category.repository.CategoryRepository;
 
 @Service
 public class CategoryServiceImpl implements CategoryService{

@@ -1,9 +1,9 @@
-package com.ecommerce.shopee.controller;
+package com.ecommerce.shopee.category.controller;
 
 import java.util.List;
 
-import com.ecommerce.shopee.model.Category;
-import com.ecommerce.shopee.service.CategoryService;
+import com.ecommerce.shopee.category.model.Category;
+import com.ecommerce.shopee.category.service.CategoryService;
 
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;

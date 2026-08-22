@@ -1,0 +1,119 @@
+### Get all users
+GET http://localhost:8080/api/public/users
+Accept: application/json
+
+
+### Create user with profile and multiple addresses
+POST http://localhost:8080/api/public/users
+Content-Type: application/json
+
+{
+    "email": "james@gmail.com",
+    "passwordHash": "123456",
+    "enabled": true,
+    "locked": false,
+    "userProfile": {
+        "firstName": "James",
+        "lastName": "Lee",
+        "phone": "0123456789",
+        "dob": "2000-01-01",
+        "avatarUrl": "https://example.com/avatar.jpg",
+        "addresses": [
+            {
+                "receiverName": "James Lee",
+                "phone": "0123456789",
+                "country": "Malaysia",
+                "state": "Johor",
+                "city": "Johor Bahru",
+                "postcode": "81100",
+                "addressLine1": "12, Jalan Sutera",
+                "addressLine2": "Taman Sutera Utama",
+                "defaultAddress": true
+            },
+            {
+                "receiverName": "James Lee",
+                "phone": "0123456789",
+                "country": "Malaysia",
+                "state": "Kuala Lumpur",
+                "city": "Kuala Lumpur",
+                "postcode": "50000",
+                "addressLine1": "25, Jalan Bukit Bintang",
+                "addressLine2": "Level 3",
+                "defaultAddress": false
+            }
+        ]
+    }
+}
+
+
+### Get user by ID
+GET http://localhost:8080/api/public/users/1
+Accept: application/json
+
+
+### Update profile
+PATCH http://localhost:8080/api/public/users/1/profile
+Content-Type: application/json
+
+{
+    "firstName": "James Updated",
+    "lastName": "Lee Updated",
+    "phone": "01122334455"
+}
+
+
+### Add a new address
+POST http://localhost:8080/api/public/users/1/addresses
+Content-Type: application/json
+
+{
+    "receiverName": "James Lee",
+    "phone": "01122334455",
+    "country": "Malaysia",
+    "state": "Selangor",
+    "city": "Petaling Jaya",
+    "postcode": "47300",
+    "addressLine1": "10, Jalan SS 2/1",
+    "addressLine2": "Taman SS 2",
+    "defaultAddress": false
+}
+
+
+### Get all addresses for user
+GET http://localhost:8080/api/public/users/1/addresses
+Accept: application/json
+
+
+### Get specific address
+GET http://localhost:8080/api/public/users/1/addresses/1
+Accept: application/json
+
+
+### Update address
+PATCH http://localhost:8080/api/public/users/1/addresses/1
+Content-Type: application/json
+
+{
+    "receiverName": "James Lee",
+    "phone": "01999887766",
+    "state": "Kuala Lumpur",
+    "city": "Kuala Lumpur",
+    "postcode": "50250",
+    "addressLine1": "20, Jalan Ampang",
+    "addressLine2": "Unit 5-2"
+}
+
+
+### Set address as default
+PATCH http://localhost:8080/api/public/users/1/addresses/1/default
+Content-Type: application/json
+
+
+### Delete address
+DELETE http://localhost:8080/api/public/users/1/addresses/2
+Accept: application/json
+
+
+### Delete user
+DELETE http://localhost:8080/api/public/users/1
+Accept: application/json

@@ -1,4 +1,4 @@
-package com.ecommerce.shopee.model;
+package com.ecommerce.shopee.category.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
