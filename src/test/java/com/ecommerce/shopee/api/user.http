@@ -1,13 +1,14 @@
 ### Get all users
 GET http://localhost:8080/api/public/users
 Accept: application/json
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc4ODE1OTkxMCwiZXhwIjoxNzg4MTYwODEwfQ.bq1ynsm7PkGn_TxO6iS1k9l3QdlduQVkjGgx6VKPioaWJfNHWHCYV7bamtBCLKop
 
-### Create user
+### Create user (Abondone) 
 POST http://localhost:8080/api/public/users
 Content-Type: application/json
 
 {
-    "email": "james@gmail.com",
+    "email": "created@gmail.com",
     "passwordHash": "123456",
     "enabled": true,
     "locked": false,
@@ -27,6 +28,7 @@ Accept: application/json
 ### Update profile
 PATCH http://localhost:8080/api/public/users/2/profile
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc4ODE1OTkxMCwiZXhwIjoxNzg4MTYwODEwfQ.bq1ynsm7PkGn_TxO6iS1k9l3QdlduQVkjGgx6VKPioaWJfNHWHCYV7bamtBCLKop
 
 {
     "firstName": "changedName"

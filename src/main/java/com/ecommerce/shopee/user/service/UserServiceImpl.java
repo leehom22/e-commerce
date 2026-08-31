@@ -3,26 +3,33 @@ package com.ecommerce.shopee.user.service;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.ecommerce.shopee.user.userAccount.model.UserAccount;
-import com.ecommerce.shopee.user.userAccount.repository.UserAccountRepository;
-import com.ecommerce.shopee.user.userProfile.model.UserProfile;
-import com.ecommerce.shopee.user.userProfile.repository.UserRepository;
+import com.ecommerce.shopee.user.address.Address;
+import com.ecommerce.shopee.user.dto.user.CreateUserRequest;
+import com.ecommerce.shopee.user.dto.user.UserResponse;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
+import com.ecommerce.shopee.user.userAccount.UserAccountRepository;
+import com.ecommerce.shopee.user.userProfile.UserProfile;
+import com.ecommerce.shopee.user.userProfile.UserProfileRepository;
 
 @Service
 public class UserServiceImpl implements UserService {
 
-    private final UserRepository userRepository;
+    private final UserProfileRepository userRepository;
     private final UserAccountRepository userAccountRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public UserServiceImpl(
-            UserRepository userRepository,
-            UserAccountRepository userAccountRepository
+            UserProfileRepository userRepository,
+            UserAccountRepository userAccountRepository,
+            PasswordEncoder passwordEncoder
     ) {
         this.userRepository = userRepository;
         this.userAccountRepository = userAccountRepository;
+        this.passwordEncoder =passwordEncoder;
     }
 
     @Override
@@ -31,12 +38,66 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void createUser(UserAccount userAccount) {
+    public UserResponse getUserById(Long userId) {
+        UserAccount userAccount = userAccountRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
-        if (userAccount.getUserProfile() != null) {
-            userAccount.getUserProfile()
-                    .setUserAccount(userAccount);
+        UserResponse response = new UserResponse();
+
+        response.setId(userAccount.getId());
+        response.setEmail(userAccount.getEmail());
+        response.setEnabled(userAccount.getEnabled());
+        response.setLocked(userAccount.getLocked());
+        response.setCreatedAt(userAccount.getCreatedAt());
+        response.setUpdatedAt(userAccount.getUpdatedAt());
+
+        UserProfile userProfile = userAccount.getUserProfile();
+
+        if(userProfile != null){
+                response.setFirstName(userProfile.getFirstName());
+                response.setLastName(userProfile.getLastName());
+                response.setPhone(userProfile.getPhone());
+                response.setDob(userProfile.getDob());
+                response.setAvatarUrl(userProfile.getAvatarUrl());
+
+                response.setAddresses(userProfile.getAddresses());
         }
+
+        return response;
+    }
+
+    @Override
+    public void createUser(CreateUserRequest request) {
+
+        UserAccount userAccount = new UserAccount();
+
+        userAccount.setEmail(request.getEmail());
+        userAccount.setEnabled(request.getEnabled());
+        userAccount.setLocked(request.getLocked());
+
+        String encodePassword = 
+                passwordEncoder.encode(request.getPassword());
+
+        userAccount.setPasswordHash(encodePassword);
+
+        UserProfile userProfile = new UserProfile();
+
+        userProfile.setFirstName(request.getFirstName());
+        userProfile.setLastName(request.getLastName());
+        userProfile.setPhone(request.getPhone());
+        userProfile.setDob(request.getDob());
+        userProfile.setAvatarUrl(request.getAvatarUrl());
+
+        // Add address
+        if (request.getAddresses() != null) {
+                for (Address address : request.getAddresses()) {
+                userProfile.addAddress(address);
+                }
+        }
+
+        // Connect UserAccount <-> UserProfile
+        userProfile.setUserAccount(userAccount);
+        userAccount.setUserProfile(userProfile);
 
         userAccountRepository.save(userAccount);
     }

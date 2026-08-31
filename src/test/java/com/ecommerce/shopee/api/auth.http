@@ -1,0 +1,22 @@
+### Register
+POST http://localhost:8080/api/public/auth/register
+Content-Type: application/json
+
+{
+    "email": "james@gmail.com",
+    "password": "123456",
+    "firstName": "James",
+    "lastName": "Lee",
+    "phone": "01999887766",
+    "dob": "2000-01-01",
+    "avatarUrl": null
+}
+
+### Login
+POST http://localhost:8080/api/public/auth/login
+Content-Type: application/json
+
+{
+    "email": "james@gmail.com",
+    "password": "123456"
+}

@@ -1,5 +1,6 @@
 ### Get all users
 GET http://localhost:8080/api/public/users
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc4ODE4MDE2OCwiZXhwIjoxNzg4MTgxMDY4fQ.BwMFm4oN3ignI_kJGX3f1knLzqfGLNXTomMDOFnnkt0TByXTf-QZ6jUZVxboU5RA 
 Accept: application/json
 
 
@@ -9,46 +10,45 @@ Content-Type: application/json
 
 {
     "email": "james@gmail.com",
-    "passwordHash": "123456",
+    "password": "123456",
     "enabled": true,
     "locked": false,
-    "userProfile": {
-        "firstName": "James",
-        "lastName": "Lee",
-        "phone": "0123456789",
-        "dob": "2000-01-01",
-        "avatarUrl": "https://example.com/avatar.jpg",
-        "addresses": [
-            {
-                "receiverName": "James Lee",
-                "phone": "0123456789",
-                "country": "Malaysia",
-                "state": "Johor",
-                "city": "Johor Bahru",
-                "postcode": "81100",
-                "addressLine1": "12, Jalan Sutera",
-                "addressLine2": "Taman Sutera Utama",
-                "defaultAddress": true
-            },
-            {
-                "receiverName": "James Lee",
-                "phone": "0123456789",
-                "country": "Malaysia",
-                "state": "Kuala Lumpur",
-                "city": "Kuala Lumpur",
-                "postcode": "50000",
-                "addressLine1": "25, Jalan Bukit Bintang",
-                "addressLine2": "Level 3",
-                "defaultAddress": false
-            }
-        ]
-    }
+    "firstName": "James",
+    "lastName": "Lee",
+    "phone": "0123456789",
+    "dob": "2000-01-01",
+    "avatarUrl": "https://example.com/avatar.jpg",
+    "addresses": [
+        {
+            "receiverName": "James Lee",
+            "phone": "0123456789",
+            "country": "Malaysia",
+            "state": "Johor",
+            "city": "Johor Bahru",
+            "postcode": "81100",
+            "addressLine1": "12, Jalan Sutera",
+            "addressLine2": "Taman Sutera Utama",
+            "defaultAddress": true
+        },
+        {
+            "receiverName": "James Lee",
+            "phone": "0123456789",
+            "country": "Malaysia",
+            "state": "Kuala Lumpur",
+            "city": "Kuala Lumpur",
+            "postcode": "50000",
+            "addressLine1": "25, Jalan Bukit Bintang",
+            "addressLine2": "Level 3",
+            "defaultAddress": false
+        }
+    ]
 }
 
 
 ### Get user by ID
-GET http://localhost:8080/api/public/users/1
+GET http://localhost:8080/api/public/users/2/profile
 Accept: application/json
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc4ODE2NDkyNiwiZXhwIjoxNzg4MTY1ODI2fQ.dc2cN_lwNmOUSvxIMPJL8hcZg8YAJb6wIJpy4puiNSyVD-JRhQlwziPXzNCEz_1M
 
 
 ### Update profile
@@ -61,9 +61,26 @@ Content-Type: application/json
     "phone": "01122334455"
 }
 
-
 ### Add a new address
-POST http://localhost:8080/api/public/users/1/addresses
+POST http://localhost:8080/api/public/users/2/addresses/add
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc4ODE4MDE2OCwiZXhwIjoxNzg4MTgxMDY4fQ.BwMFm4oN3ignI_kJGX3f1knLzqfGLNXTomMDOFnnkt0TByXTf-QZ6jUZVxboU5RA
+Content-Type: application/json
+
+{
+    "receiverName": "James Lee",
+    "phone": "01122334455",
+    "country": "Malaysia",
+    "state": "Selangor",
+    "city": "Petaling Jaya",
+    "postcode": "47300",
+    "addressLine1": "10, Jalan SS 2/1",
+    "addressLine2": "Taman SS 2",
+    "defaultAddress": false
+}
+
+### Add address for user
+POST http://localhost:8080/api/public/users/2/addresses/add
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc4ODE2NDkyNiwiZXhwIjoxNzg4MTY1ODI2fQ.dc2cN_lwNmOUSvxIMPJL8hcZg8YAJb6wIJpy4puiNSyVD-JRhQlwziPXzNCEz_1M
 Content-Type: application/json
 
 {
@@ -80,32 +97,35 @@ Content-Type: application/json
 
 
 ### Get all addresses for user
-GET http://localhost:8080/api/public/users/1/addresses
+GET http://localhost:8080/api/public/users/2/addresses
 Accept: application/json
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc4ODE2NDkyNiwiZXhwIjoxNzg4MTY1ODI2fQ.dc2cN_lwNmOUSvxIMPJL8hcZg8YAJb6wIJpy4puiNSyVD-JRhQlwziPXzNCEz_1M
 
 
 ### Get specific address
 GET http://localhost:8080/api/public/users/1/addresses/1
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc4ODE2MjEyOCwiZXhwIjoxNzg4MTYzMDI4fQ.YiGA6bm9WBJ_fgmKngyOdEqWlBu7QEvlmAI5YsvicjesYGRfaF0MvpCQ-xQnBqGU
 Accept: application/json
 
 
 ### Update address
-PATCH http://localhost:8080/api/public/users/1/addresses/1
+PATCH http://localhost:8080/api/public/users/2/addresses/1
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc4ODE2MzMwNSwiZXhwIjoxNzg4MTY0MjA1fQ.896qklLckYpfIbF34Dpd_sBCrtaCOVAnaQjQIgla4ReS_UQE0OUfLRvVzZARNXq8
 
 {
-    "receiverName": "James Lee",
-    "phone": "01999887766",
-    "state": "Kuala Lumpur",
-    "city": "Kuala Lumpur",
-    "postcode": "50250",
-    "addressLine1": "20, Jalan Ampang",
-    "addressLine2": "Unit 5-2"
+    "receiverName": "Updated Lee",
+    "phone": "0113456789",
+    "state": "Kuala Lumpur Cg",
+    "city": "Kuala Lumpur Cg",
+    "postcode": "50250 11",
+    "addressLine1": "20, Jalan Ampang, Cg",
+    "addressLine2": "Unit 5-2, Cg"
 }
 
 
 ### Set address as default
-PATCH http://localhost:8080/api/public/users/1/addresses/1/default
+PATCH http://localhost:8080/api/public/users/1/addresses/2/default
 Content-Type: application/json
 
 

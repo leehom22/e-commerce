@@ -6,9 +6,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.ecommerce.shopee.user.dto.user.CreateUserRequest;
+import com.ecommerce.shopee.user.dto.user.UserResponse;
 import com.ecommerce.shopee.user.service.UserService;
-import com.ecommerce.shopee.user.userAccount.model.UserAccount;
-import com.ecommerce.shopee.user.userProfile.model.UserProfile;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
+import com.ecommerce.shopee.user.userProfile.UserProfile;
 
 @RestController
 @RequestMapping("/api/public/users")
@@ -29,12 +31,21 @@ public class UserController {
         return ResponseEntity.ok(users);
     }
 
+    // Get users with a specific id
+    @GetMapping("/{userId}/profile")
+    public ResponseEntity<UserResponse> getUsersById(@PathVariable Long userId) {
+
+        UserResponse users = userService.getUserById(userId);
+
+        return ResponseEntity.ok(users);
+    }
+
     // Create user account + user profile
     @PostMapping
     public ResponseEntity<String> createUser(
-            @RequestBody UserAccount userAccount) {
-
-        userService.createUser(userAccount);
+            @RequestBody CreateUserRequest request) {
+        
+        userService.createUser(request);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)

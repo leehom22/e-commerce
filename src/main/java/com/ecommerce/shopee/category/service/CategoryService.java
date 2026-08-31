@@ -2,7 +2,7 @@ package com.ecommerce.shopee.category.service;
 
 import java.util.List;
 
-import com.ecommerce.shopee.category.model.Category;
+import com.ecommerce.shopee.category.Category;
 
 public interface CategoryService {
     List<Category> getAllCategories();
