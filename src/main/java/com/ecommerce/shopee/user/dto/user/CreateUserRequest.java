@@ -4,8 +4,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.ecommerce.shopee.user.address.Address;
-import com.ecommerce.shopee.user.userProfile.UserProfile;
+import com.ecommerce.shopee.user.dto.address.UpdateAddressRequest;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -29,5 +28,5 @@ public class CreateUserRequest {
     private String avatarUrl;
     
     // address
-    private List<Address> addresses = new ArrayList<>();
+    private List<UpdateAddressRequest> addresses = new ArrayList<>();
 }

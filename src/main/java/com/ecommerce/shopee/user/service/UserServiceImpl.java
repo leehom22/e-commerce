@@ -2,68 +2,53 @@ package com.ecommerce.shopee.user.service;
 
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
-import com.ecommerce.shopee.user.address.Address;
+import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.user.dto.user.CreateUserRequest;
+import com.ecommerce.shopee.user.dto.user.UpdateUserAccountRequest;
+import com.ecommerce.shopee.user.dto.user.UpdateUserProfileRequest;
 import com.ecommerce.shopee.user.dto.user.UserResponse;
+import com.ecommerce.shopee.user.mapper.UserMapper;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 import com.ecommerce.shopee.user.userAccount.UserAccountRepository;
 import com.ecommerce.shopee.user.userProfile.UserProfile;
 import com.ecommerce.shopee.user.userProfile.UserProfileRepository;
 
+import jakarta.transaction.Transactional;
+
 @Service
+@Transactional
 public class UserServiceImpl implements UserService {
 
-    private final UserProfileRepository userRepository;
+    private final UserProfileRepository userProfileRepository;
     private final UserAccountRepository userAccountRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UserMapper userMapper;
 
     public UserServiceImpl(
-            UserProfileRepository userRepository,
+            UserProfileRepository userProfileRepository,
             UserAccountRepository userAccountRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            UserMapper userMapper
     ) {
-        this.userRepository = userRepository;
+        this.userProfileRepository = userProfileRepository;
         this.userAccountRepository = userAccountRepository;
-        this.passwordEncoder =passwordEncoder;
+        this.passwordEncoder = passwordEncoder;
+        this.userMapper = userMapper;
     }
 
     @Override
-    public List<UserAccount> getAllUsers() {
-        return userAccountRepository.findAll();
+    public List<UserResponse> getAllUsers() {
+        return userAccountRepository.findAll().stream().map(userMapper::toResponse).toList();
     }
 
     @Override
     public UserResponse getUserById(Long userId) {
         UserAccount userAccount = userAccountRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        UserResponse response = new UserResponse();
-
-        response.setId(userAccount.getId());
-        response.setEmail(userAccount.getEmail());
-        response.setEnabled(userAccount.getEnabled());
-        response.setLocked(userAccount.getLocked());
-        response.setCreatedAt(userAccount.getCreatedAt());
-        response.setUpdatedAt(userAccount.getUpdatedAt());
-
-        UserProfile userProfile = userAccount.getUserProfile();
-
-        if(userProfile != null){
-                response.setFirstName(userProfile.getFirstName());
-                response.setLastName(userProfile.getLastName());
-                response.setPhone(userProfile.getPhone());
-                response.setDob(userProfile.getDob());
-                response.setAvatarUrl(userProfile.getAvatarUrl());
-
-                response.setAddresses(userProfile.getAddresses());
-        }
-
-        return response;
+                .orElseThrow(() -> new ResourceNotFoundException("User account not found"));
+        return userMapper.toResponse(userAccount);
     }
 
     @Override
@@ -72,27 +57,19 @@ public class UserServiceImpl implements UserService {
         UserAccount userAccount = new UserAccount();
 
         userAccount.setEmail(request.getEmail());
-        userAccount.setEnabled(request.getEnabled());
-        userAccount.setLocked(request.getLocked());
+        userAccount.setEnabled(request.getEnabled() != null ? request.getEnabled() : true);
+        userAccount.setLocked(request.getLocked() != null ? request.getLocked() : false);
 
-        String encodePassword = 
-                passwordEncoder.encode(request.getPassword());
+        userAccount.setPasswordHash(passwordEncoder.encode(request.getPassword()));
 
-        userAccount.setPasswordHash(encodePassword);
-
-        UserProfile userProfile = new UserProfile();
-
-        userProfile.setFirstName(request.getFirstName());
-        userProfile.setLastName(request.getLastName());
-        userProfile.setPhone(request.getPhone());
-        userProfile.setDob(request.getDob());
-        userProfile.setAvatarUrl(request.getAvatarUrl());
+        UserProfile userProfile = userMapper.toProfile(request.getFirstName(), request.getLastName(),
+                request.getPhone(), request.getDob(), request.getAvatarUrl());
 
         // Add address
         if (request.getAddresses() != null) {
-                for (Address address : request.getAddresses()) {
-                userProfile.addAddress(address);
-                }
+            for (var addressRequest : request.getAddresses()) {
+                userProfile.addAddress(userMapper.toAddress(addressRequest));
+            }
         }
 
         // Connect UserAccount <-> UserProfile
@@ -107,12 +84,7 @@ public class UserServiceImpl implements UserService {
 
         UserAccount userAccount = userAccountRepository
                 .findById(userId)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "User account not found"
-                        )
-                );
+                .orElseThrow(() -> new ResourceNotFoundException("User account not found"));
 
         userAccountRepository.delete(userAccount);
 
@@ -121,94 +93,84 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserAccount updateUserAccount(
-            UserAccount userAccount,
+    public UserResponse updateUserAccount(
+            UpdateUserAccountRequest request,
             Long userId
     ) {
 
         UserAccount savedUserAccount =
                 userAccountRepository.findById(userId)
-                        .orElseThrow(() ->
-                                new ResponseStatusException(
-                                        HttpStatus.NOT_FOUND,
-                                        "User account not found"
-                                )
-                        );
+                        .orElseThrow(() -> new ResourceNotFoundException("User account not found"));
 
-        if (userAccount.getEmail() != null) {
+        if (request.getEmail() != null) {
             savedUserAccount.setEmail(
-                    userAccount.getEmail()
+                    request.getEmail()
             );
         }
 
-        if (userAccount.getPasswordHash() != null) {
-            savedUserAccount.setPasswordHash(
-                    userAccount.getPasswordHash()
-            );
+        if (request.getPassword() != null) {
+            savedUserAccount.setPasswordHash(passwordEncoder.encode(request.getPassword()));
         }
 
-        if (userAccount.getEnabled() != null) {
+        if (request.getEnabled() != null) {
             savedUserAccount.setEnabled(
-                    userAccount.getEnabled()
+                    request.getEnabled()
             );
         }
 
-        if (userAccount.getLocked() != null) {
+        if (request.getLocked() != null) {
             savedUserAccount.setLocked(
-                    userAccount.getLocked()
+                    request.getLocked()
             );
         }
 
-        return userAccountRepository.save(
-                savedUserAccount
-        );
+        return userMapper.toResponse(userAccountRepository.save(savedUserAccount));
     }
 
     @Override
-    public UserProfile updateUserProfile(
-            UserProfile userProfile,
-            Long userProfileId
+    public UserResponse updateUserProfile(
+            UpdateUserProfileRequest request,
+            Long userId
     ) {
 
-        UserProfile savedUserProfile =
-                userRepository.findById(userProfileId)
-                        .orElseThrow(() ->
-                                new ResponseStatusException(
-                                        HttpStatus.NOT_FOUND,
-                                        "User profile not found"
-                                )
-                        );
+        UserAccount account = userAccountRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User account not found"));
+        UserProfile savedUserProfile = account.getUserProfile();
+        if (savedUserProfile == null) {
+            throw new ResourceNotFoundException("User profile not found");
+        }
 
-        if (userProfile.getFirstName() != null) {
+        if (request.getFirstName() != null) {
             savedUserProfile.setFirstName(
-                    userProfile.getFirstName()
+                    request.getFirstName()
             );
         }
 
-        if (userProfile.getLastName() != null) {
+        if (request.getLastName() != null) {
             savedUserProfile.setLastName(
-                    userProfile.getLastName()
+                    request.getLastName()
             );
         }
 
-        if (userProfile.getPhone() != null) {
+        if (request.getPhone() != null) {
             savedUserProfile.setPhone(
-                    userProfile.getPhone()
+                    request.getPhone()
             );
         }
 
-        if (userProfile.getDob() != null) {
+        if (request.getDob() != null) {
             savedUserProfile.setDob(
-                    userProfile.getDob()
+                    request.getDob()
             );
         }
 
-        if (userProfile.getAvatarUrl() != null) {
+        if (request.getAvatarUrl() != null) {
             savedUserProfile.setAvatarUrl(
-                    userProfile.getAvatarUrl()
+                    request.getAvatarUrl()
             );
         }
 
-        return userRepository.save(savedUserProfile);
+        userProfileRepository.save(savedUserProfile);
+        return userMapper.toResponse(account);
     }
 }

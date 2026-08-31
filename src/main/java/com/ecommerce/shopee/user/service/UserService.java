@@ -3,13 +3,13 @@ package com.ecommerce.shopee.user.service;
 import java.util.List;
 
 import com.ecommerce.shopee.user.dto.user.CreateUserRequest;
+import com.ecommerce.shopee.user.dto.user.UpdateUserAccountRequest;
+import com.ecommerce.shopee.user.dto.user.UpdateUserProfileRequest;
 import com.ecommerce.shopee.user.dto.user.UserResponse;
-import com.ecommerce.shopee.user.userAccount.UserAccount;
-import com.ecommerce.shopee.user.userProfile.UserProfile;
 
 public interface UserService {
 
-    List<UserAccount> getAllUsers();
+    List<UserResponse> getAllUsers();
 
     UserResponse getUserById(Long userId);
 
@@ -17,13 +17,13 @@ public interface UserService {
 
     String deleteUser(Long userId);
 
-    UserAccount updateUserAccount(
-            UserAccount userAccount,
+    UserResponse updateUserAccount(
+            UpdateUserAccountRequest request,
             Long userId
     );
 
-    UserProfile updateUserProfile(
-            UserProfile userProfile,
-            Long userProfileId
+    UserResponse updateUserProfile(
+            UpdateUserProfileRequest request,
+            Long userId
     );
 }

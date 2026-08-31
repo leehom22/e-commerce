@@ -5,7 +5,6 @@ import java.util.List;
 import com.ecommerce.shopee.category.service.CategoryService;
 
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,7 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
  */
 @RestController
 @RequestMapping("/api/public")
-class CategoryController { 
+public class CategoryController {
     
     private CategoryService categoryService;
 
@@ -45,22 +44,12 @@ class CategoryController {
     
     @DeleteMapping("/categories/{categoryId}")
     public ResponseEntity<String> deleteCategory(@PathVariable Long categoryId){
-        try {
-            String status = categoryService.deleteCategory(categoryId);
-            return ResponseEntity.ok(status);
-            // return new ResponseEntity<>(status, HttpStatus.OK);
-        } catch (ResponseStatusException e) {
-            return new ResponseEntity<>(e.getReason(), e.getStatusCode());
-        }
+        return ResponseEntity.ok(categoryService.deleteCategory(categoryId));
     }
 
     @PutMapping("/categories/{categoryId}")
     public ResponseEntity<String> updateCategory(@PathVariable Long categoryId, @RequestBody Category category){
-        try {
-            Category savedCategory = categoryService.updateCategory(category, categoryId);
-             return new ResponseEntity<>("Category with category id: " + savedCategory.getCategoryId() + " updated successfully", HttpStatus.OK);
-        } catch(ResponseStatusException e){
-            return new ResponseEntity<>(e.getReason(), e.getStatusCode());
-        }
+        Category savedCategory = categoryService.updateCategory(category, categoryId);
+        return new ResponseEntity<>("Category with category id: " + savedCategory.getCategoryId() + " updated successfully", HttpStatus.OK);
     }
 }

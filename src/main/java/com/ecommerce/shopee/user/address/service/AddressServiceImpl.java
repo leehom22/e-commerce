@@ -4,10 +4,12 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.user.address.Address;
 import com.ecommerce.shopee.user.address.AddressRepository;
 import com.ecommerce.shopee.user.dto.address.AddressResponse;
 import com.ecommerce.shopee.user.dto.address.UpdateAddressRequest;
+import com.ecommerce.shopee.user.mapper.UserMapper;
 import com.ecommerce.shopee.user.userProfile.UserProfile;
 import com.ecommerce.shopee.user.userProfile.UserProfileRepository;
 
@@ -18,12 +20,15 @@ public class AddressServiceImpl implements AddressService {
 
     private final UserProfileRepository userProfileRepository;
     private final AddressRepository addressRepository;
+    private final UserMapper userMapper;
 
     public AddressServiceImpl(
             UserProfileRepository userProfileRepository,
-            AddressRepository addressRepository) {
+            AddressRepository addressRepository,
+            UserMapper userMapper) {
         this.userProfileRepository = userProfileRepository;
         this.addressRepository = addressRepository;
+        this.userMapper = userMapper;
     }
 
     @Override
@@ -31,11 +36,11 @@ public class AddressServiceImpl implements AddressService {
 
         UserProfile userProfile = userProfileRepository
                 .findByUserAccountId(userId)
-                .orElseThrow(() -> new RuntimeException("User profile not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User profile not found"));
 
         return userProfile.getAddresses()
                 .stream()
-                .map(this::toResponse)
+                .map(userMapper::toAddressResponse)
                 .toList();
     }
 
@@ -45,9 +50,9 @@ public class AddressServiceImpl implements AddressService {
             Long addressId) {
         Address address = addressRepository
                 .findByIdAndUserProfileId(addressId, getUserProfileId(userId))
-                .orElseThrow(() -> new RuntimeException("Address not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Address not found"));
 
-        return toResponse(address);
+        return userMapper.toAddressResponse(address);
     }
 
     @Override
@@ -60,31 +65,7 @@ public class AddressServiceImpl implements AddressService {
 
         Address address = addressRepository
                 .findByIdAndUserProfileId(addressId, userProfileId)
-                .orElseThrow(() -> new RuntimeException("Address not found"));
-
-        address.setReceiverName(request.getReceiverName());
-        address.setPhone(request.getPhone());
-        address.setState(request.getState());
-        address.setCity(request.getCity());
-        address.setPostcode(request.getPostcode());
-        address.setAddressLine1(request.getAddressLine1());
-        address.setAddressLine2(request.getAddressLine2());
-
-        Address savedAddress = addressRepository.save(address);
-
-        return toResponse(savedAddress);
-    }
-
-    @Override
-    @Transactional
-    public AddressResponse addAddress(
-            Long userId,
-            UpdateAddressRequest request) {
-        UserProfile userProfile = userProfileRepository
-                .findByUserAccountId(userId)
-                .orElseThrow(() -> new RuntimeException("User profile not found"));
-
-        Address address = new Address();
+                .orElseThrow(() -> new ResourceNotFoundException("Address not found"));
 
         address.setReceiverName(request.getReceiverName());
         address.setPhone(request.getPhone());
@@ -95,13 +76,29 @@ public class AddressServiceImpl implements AddressService {
         address.setAddressLine1(request.getAddressLine1());
         address.setAddressLine2(request.getAddressLine2());
 
+        Address savedAddress = addressRepository.save(address);
+
+        return userMapper.toAddressResponse(savedAddress);
+    }
+
+    @Override
+    @Transactional
+    public AddressResponse addAddress(
+            Long userId,
+            UpdateAddressRequest request) {
+        UserProfile userProfile = userProfileRepository
+                .findByUserAccountId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User profile not found"));
+
+        Address address = userMapper.toAddress(request);
+
         // Connect address to profile
         userProfile.addAddress(address);
 
         // Save address
         Address savedAddress = addressRepository.save(address);
 
-        return toResponse(savedAddress);
+        return userMapper.toAddressResponse(savedAddress);
     }
 
     @Override
@@ -113,7 +110,7 @@ public class AddressServiceImpl implements AddressService {
 
         Address selectedAddress = addressRepository
                 .findByIdAndUserProfileId(addressId, userProfileId)
-                .orElseThrow(() -> new RuntimeException("Address not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Address not found"));
 
         // Get all address belonging to this user
         List<Address> addresses = addressRepository.findByUserProfileId(userProfileId);
@@ -128,7 +125,7 @@ public class AddressServiceImpl implements AddressService {
 
         addressRepository.saveAll(addresses);
 
-        return toResponse(selectedAddress);
+        return userMapper.toAddressResponse(selectedAddress);
     }
 
     @Override
@@ -140,7 +137,7 @@ public class AddressServiceImpl implements AddressService {
 
         Address address = addressRepository
                 .findByIdAndUserProfileId(addressId, userProfileId)
-                .orElseThrow(() -> new RuntimeException("Address not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Address not found"));
 
         addressRepository.delete(address);
     }
@@ -148,24 +145,9 @@ public class AddressServiceImpl implements AddressService {
     private Long getUserProfileId(Long userId) {
         UserProfile userProfile = userProfileRepository
                 .findByUserAccountId(userId)
-                .orElseThrow(() -> new RuntimeException("User profile not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("User profile not found"));
 
         return userProfile.getId();
     }
 
-    private AddressResponse toResponse(Address address) {
-        AddressResponse response = new AddressResponse();
-
-        response.setId(address.getId());
-        response.setReceiverName(address.getReceiverName());
-        response.setPhone(address.getPhone());
-        response.setState(address.getState());
-        response.setCity(address.getCity());
-        response.setPostcode(address.getPostcode());
-        response.setAddressLine1(address.getAddressLine1());
-        response.setAddressLine2(address.getAddressLine2());
-        response.setDefaultAddress(address.getDefaultAddress());
-
-        return response;
-    }
 }

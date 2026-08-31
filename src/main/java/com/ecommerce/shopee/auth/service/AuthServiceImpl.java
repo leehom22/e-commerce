@@ -23,6 +23,7 @@ import com.ecommerce.shopee.auth.role.userRole.UserRoleRepository;
 import com.ecommerce.shopee.auth.security.JwtService;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 import com.ecommerce.shopee.user.userAccount.UserAccountRepository;
+import com.ecommerce.shopee.user.mapper.UserMapper;
 import com.ecommerce.shopee.user.userProfile.UserProfile;
 
 import jakarta.transaction.Transactional;
@@ -38,6 +39,7 @@ public class AuthServiceImpl implements AuthService {
     private final UserRoleRepository userRoleRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtService jwtService;
+    private final UserMapper userMapper;
 
     @Override
     @Transactional
@@ -62,16 +64,8 @@ public class AuthServiceImpl implements AuthService {
         userAccount.setLocked(false);
 
         // Create UserProfile
-        UserProfile userProfile = new UserProfile();
-
-        userProfile.setFirstName(request.getFirstName());
-        userProfile.setLastName(request.getLastName());
-
-        userProfile.setPhone(request.getPhone());
-
-        userProfile.setDob(request.getDob());
-
-        userProfile.setAvatarUrl(request.getAvatarUrl());
+        UserProfile userProfile = userMapper.toProfile(request.getFirstName(), request.getLastName(),
+                request.getPhone(), request.getDob(), request.getAvatarUrl());
 
         // Connect both sides
         userProfile.setUserAccount(userAccount);

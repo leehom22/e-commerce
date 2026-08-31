@@ -63,18 +63,18 @@ Content-Type: application/json
 
 ### Add a new address
 POST http://localhost:8080/api/public/users/2/addresses/add
-Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc4ODE4MDE2OCwiZXhwIjoxNzg4MTgxMDY4fQ.BwMFm4oN3ignI_kJGX3f1knLzqfGLNXTomMDOFnnkt0TByXTf-QZ6jUZVxboU5RA
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc4ODE4NTA3MCwiZXhwIjoxNzg4MTg1OTcwfQ.fcnMfWhY-KQ4urvOqxjgO_GhndPF9Z9iQ_c57Monk5NIMH27zMuo7J3TSIb7fAPx
 Content-Type: application/json
 
 {
     "receiverName": "James Lee",
     "phone": "01122334455",
     "country": "Malaysia",
-    "state": "Selangor",
-    "city": "Petaling Jaya",
+    "state": "Johor",
+    "city": "Muar",
     "postcode": "47300",
-    "addressLine1": "10, Jalan SS 2/1",
-    "addressLine2": "Taman SS 2",
+    "addressLine1": "10, Jalan Anggerik",
+    "addressLine2": "Taman Seri Jeram",
     "defaultAddress": false
 }
 

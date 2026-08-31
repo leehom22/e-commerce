@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import com.ecommerce.shopee.user.address.Address;
+import com.ecommerce.shopee.user.dto.address.AddressResponse;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -27,5 +27,5 @@ public class UserResponse {
     private LocalDate dob;
     private String avatarUrl;
 
-    private List<Address> addresses;
+    private List<AddressResponse> addresses;
 }

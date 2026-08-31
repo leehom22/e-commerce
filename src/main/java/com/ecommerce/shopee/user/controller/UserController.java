@@ -7,10 +7,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.ecommerce.shopee.user.dto.user.CreateUserRequest;
+import com.ecommerce.shopee.user.dto.user.UpdateUserAccountRequest;
+import com.ecommerce.shopee.user.dto.user.UpdateUserProfileRequest;
 import com.ecommerce.shopee.user.dto.user.UserResponse;
 import com.ecommerce.shopee.user.service.UserService;
-import com.ecommerce.shopee.user.userAccount.UserAccount;
-import com.ecommerce.shopee.user.userProfile.UserProfile;
 
 @RestController
 @RequestMapping("/api/public/users")
@@ -24,9 +24,9 @@ public class UserController {
 
     // Get all users
     @GetMapping
-    public ResponseEntity<List<UserAccount>> getAllUsers() {
+    public ResponseEntity<List<UserResponse>> getAllUsers() {
 
-        List<UserAccount> users = userService.getAllUsers();
+        List<UserResponse> users = userService.getAllUsers();
 
         return ResponseEntity.ok(users);
     }
@@ -64,13 +64,13 @@ public class UserController {
 
     // Update user account
     @PatchMapping("/{userId}/account")
-    public ResponseEntity<UserAccount> updateUserAccount(
-            @RequestBody UserAccount userAccount,
+    public ResponseEntity<UserResponse> updateUserAccount(
+            @RequestBody UpdateUserAccountRequest request,
             @PathVariable Long userId) {
 
-        UserAccount updatedUser =
+        UserResponse updatedUser =
                 userService.updateUserAccount(
-                        userAccount,
+                        request,
                         userId
                 );
 
@@ -79,13 +79,13 @@ public class UserController {
 
     // Update user profile
     @PatchMapping("/{userId}/profile")
-    public ResponseEntity<UserProfile> updateUserProfile(
-            @RequestBody UserProfile userProfile,
+    public ResponseEntity<UserResponse> updateUserProfile(
+            @RequestBody UpdateUserProfileRequest request,
             @PathVariable Long userId) {
 
-        UserProfile updatedProfile =
+        UserResponse updatedProfile =
                 userService.updateUserProfile(
-                        userProfile,
+                        request,
                         userId
                 );
 
