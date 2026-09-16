@@ -10,6 +10,7 @@ import com.ecommerce.shopee.user.dto.user.CreateUserRequest;
 import com.ecommerce.shopee.user.dto.user.UpdateUserAccountRequest;
 import com.ecommerce.shopee.user.dto.user.UpdateUserProfileRequest;
 import com.ecommerce.shopee.user.dto.user.UserResponse;
+import com.ecommerce.shopee.user.mapper.AddressMapper;
 import com.ecommerce.shopee.user.mapper.UserMapper;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 import com.ecommerce.shopee.user.userAccount.UserAccountRepository;
@@ -26,17 +27,20 @@ public class UserServiceImpl implements UserService {
     private final UserAccountRepository userAccountRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
+    private final AddressMapper addressMapper;
 
     public UserServiceImpl(
             UserProfileRepository userProfileRepository,
             UserAccountRepository userAccountRepository,
             PasswordEncoder passwordEncoder,
-            UserMapper userMapper
+            UserMapper userMapper,
+            AddressMapper addressMapper
     ) {
         this.userProfileRepository = userProfileRepository;
         this.userAccountRepository = userAccountRepository;
         this.passwordEncoder = passwordEncoder;
         this.userMapper = userMapper;
+        this.addressMapper = addressMapper;
     }
 
     @Override
@@ -68,7 +72,7 @@ public class UserServiceImpl implements UserService {
         // Add address
         if (request.getAddresses() != null) {
             for (var addressRequest : request.getAddresses()) {
-                userProfile.addAddress(userMapper.toAddress(addressRequest));
+                userProfile.addAddress(addressMapper.toAddress(addressRequest));
             }
         }
 

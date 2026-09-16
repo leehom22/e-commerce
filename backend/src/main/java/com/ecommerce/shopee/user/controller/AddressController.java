@@ -7,9 +7,11 @@ import com.ecommerce.shopee.user.address.service.AddressService;
 import com.ecommerce.shopee.user.dto.address.AddressResponse;
 import com.ecommerce.shopee.user.dto.address.UpdateAddressRequest;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+@Tag(name = "Addresses", description = "Endpoints for managing user addresses")
 @RestController
 @RequestMapping("/api/public/users/{userId}/addresses")
 public class AddressController {
@@ -29,6 +32,7 @@ public class AddressController {
     }
 
     // Get all addresses
+    @Operation(summary = "Get all addresses", description = "Retrieves a list of all addresses for a user")
     @GetMapping
     public ResponseEntity<List<AddressResponse>> getAllAddresses(
             @PathVariable Long userId) {
@@ -38,6 +42,7 @@ public class AddressController {
     }
 
     // Get specific address
+    @Operation(summary = "Get address by ID", description = "Retrieves an address by its ID")
     @GetMapping("/{addressId}")
     public ResponseEntity<AddressResponse> getAddressById(
             @PathVariable Long userId,
@@ -48,6 +53,7 @@ public class AddressController {
     }
 
     // Add address
+    @Operation(summary = "Add a new address", description = "Adds a new address for a user")
     @PostMapping("/add")
     public ResponseEntity<AddressResponse> addAddress(
             @PathVariable Long userId,
@@ -58,6 +64,7 @@ public class AddressController {
     }
 
     // Update address
+    @Operation(summary = "Update an address", description = "Updates an existing address for a user")
     @PatchMapping("/{addressId}")
     public ResponseEntity<AddressResponse> updateAddress(
             @PathVariable Long userId,
@@ -69,6 +76,7 @@ public class AddressController {
     }
 
     // Set default address
+    @Operation(summary = "Set default address", description = "Sets a specific address as the default for a user")
     @PatchMapping("/{addressId}/default")
     public ResponseEntity<AddressResponse> setDefaultAddress(
             @PathVariable Long userId,
@@ -79,6 +87,7 @@ public class AddressController {
     }
 
     // Delete address
+    @Operation(summary = "Delete an address", description = "Deletes an existing address for a user")
     @DeleteMapping("/{addressId}")
     public ResponseEntity<Void> deleteAddress(
             @PathVariable Long userId,

@@ -12,6 +12,10 @@ import com.ecommerce.shopee.user.dto.user.UpdateUserProfileRequest;
 import com.ecommerce.shopee.user.dto.user.UserResponse;
 import com.ecommerce.shopee.user.service.UserService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(name = "Users", description = "Endpoints for managing user accounts and profiles")
 @RestController
 @RequestMapping("/api/public/users")
 public class UserController {
@@ -23,6 +27,7 @@ public class UserController {
     }
 
     // Get all users
+    @Operation(summary = "Get all users", description = "Retrieves a list of all users")
     @GetMapping
     public ResponseEntity<List<UserResponse>> getAllUsers() {
 
@@ -32,6 +37,7 @@ public class UserController {
     }
 
     // Get users with a specific id
+    @Operation(summary = "Get user by ID", description = "Retrieves a user by their ID")
     @GetMapping("/{userId}/profile")
     public ResponseEntity<UserResponse> getUsersById(@PathVariable Long userId) {
 
@@ -41,6 +47,7 @@ public class UserController {
     }
 
     // Create user account + user profile
+    @Operation(summary = "Create a new user", description = "Creates a new user account and profile")
     @PostMapping
     public ResponseEntity<String> createUser(
             @RequestBody CreateUserRequest request) {
@@ -53,6 +60,7 @@ public class UserController {
     }
 
     // Delete user account + user profile
+    @Operation(summary = "Delete a user", description = "Deletes a user account and profile by their ID")
     @DeleteMapping("/{userId}")
     public ResponseEntity<String> deleteUser(
             @PathVariable Long userId) {
@@ -63,6 +71,7 @@ public class UserController {
     }
 
     // Update user account
+    @Operation(summary = "Update user account", description = "Updates the account information of a user")
     @PatchMapping("/{userId}/account")
     public ResponseEntity<UserResponse> updateUserAccount(
             @RequestBody UpdateUserAccountRequest request,
@@ -78,6 +87,7 @@ public class UserController {
     }
 
     // Update user profile
+    @Operation(summary = "Update user profile", description = "Updates the profile information of a user")
     @PatchMapping("/{userId}/profile")
     public ResponseEntity<UserResponse> updateUserProfile(
             @RequestBody UpdateUserProfileRequest request,

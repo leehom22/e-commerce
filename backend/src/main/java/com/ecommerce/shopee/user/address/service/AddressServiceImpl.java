@@ -9,6 +9,7 @@ import com.ecommerce.shopee.user.address.Address;
 import com.ecommerce.shopee.user.address.AddressRepository;
 import com.ecommerce.shopee.user.dto.address.AddressResponse;
 import com.ecommerce.shopee.user.dto.address.UpdateAddressRequest;
+import com.ecommerce.shopee.user.mapper.AddressMapper;
 import com.ecommerce.shopee.user.mapper.UserMapper;
 import com.ecommerce.shopee.user.userProfile.UserProfile;
 import com.ecommerce.shopee.user.userProfile.UserProfileRepository;
@@ -21,14 +22,17 @@ public class AddressServiceImpl implements AddressService {
     private final UserProfileRepository userProfileRepository;
     private final AddressRepository addressRepository;
     private final UserMapper userMapper;
+    private final AddressMapper addressMapper;
 
     public AddressServiceImpl(
             UserProfileRepository userProfileRepository,
             AddressRepository addressRepository,
+            AddressMapper addressMapper,
             UserMapper userMapper) {
         this.userProfileRepository = userProfileRepository;
         this.addressRepository = addressRepository;
         this.userMapper = userMapper;
+        this.addressMapper = addressMapper;
     }
 
     @Override
@@ -40,7 +44,7 @@ public class AddressServiceImpl implements AddressService {
 
         return userProfile.getAddresses()
                 .stream()
-                .map(userMapper::toAddressResponse)
+                .map(addressMapper::toAddressResponse)
                 .toList();
     }
 
@@ -52,7 +56,7 @@ public class AddressServiceImpl implements AddressService {
                 .findByIdAndUserProfileId(addressId, getUserProfileId(userId))
                 .orElseThrow(() -> new ResourceNotFoundException("Address not found"));
 
-        return userMapper.toAddressResponse(address);
+        return addressMapper.toAddressResponse(address);
     }
 
     @Override
@@ -78,7 +82,7 @@ public class AddressServiceImpl implements AddressService {
 
         Address savedAddress = addressRepository.save(address);
 
-        return userMapper.toAddressResponse(savedAddress);
+        return addressMapper.toAddressResponse(savedAddress);
     }
 
     @Override
@@ -90,7 +94,7 @@ public class AddressServiceImpl implements AddressService {
                 .findByUserAccountId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User profile not found"));
 
-        Address address = userMapper.toAddress(request);
+        Address address = addressMapper.toAddress(request);
 
         // Connect address to profile
         userProfile.addAddress(address);
@@ -98,7 +102,7 @@ public class AddressServiceImpl implements AddressService {
         // Save address
         Address savedAddress = addressRepository.save(address);
 
-        return userMapper.toAddressResponse(savedAddress);
+        return addressMapper.toAddressResponse(savedAddress);
     }
 
     @Override
@@ -125,7 +129,7 @@ public class AddressServiceImpl implements AddressService {
 
         addressRepository.saveAll(addresses);
 
-        return userMapper.toAddressResponse(selectedAddress);
+        return addressMapper.toAddressResponse(selectedAddress);
     }
 
     @Override
