@@ -21,72 +21,74 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+        private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.csrf(csrf -> csrf.disable())
-                .cors(cors -> {})
-                // H2 Console uses frames
-                .headers(headers -> headers
-                        .frameOptions(frame -> frame.sameOrigin())
-                )
-                .sessionManagement(session -> session.sessionCreationPolicy(
-                        SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth.
-                        requestMatchers(
-                        // Authentication endpoints
-                                "/api/public/auth/**").
-                        permitAll()
 
-                        // Your current public APIs
-                        // .requestMatchers(
-                        //         "/api/public/users/**")
-                        // .permitAll()
+        @Bean
+        public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+                http.csrf(csrf -> csrf.disable())
+                                .cors(cors -> {
+                                })
+                                // H2 Console uses frames
+                                .headers(headers -> headers
+                                                .frameOptions(frame -> frame.sameOrigin()))
+                                .sessionManagement(session -> session.sessionCreationPolicy(
+                                                SessionCreationPolicy.STATELESS))
+                                .authorizeHttpRequests(auth -> auth.requestMatchers(
+                                                // Authentication endpoints
+                                                "/api/public/auth/**").permitAll()
 
-                        // H2 Console
-                        .requestMatchers(
-                                "/h2-console/**"
-                        ).permitAll()
+                                                // Your current public APIs
+                                                // .requestMatchers(
+                                                // "/api/public/users/**")
+                                                // .permitAll()
 
-                        // Everything else requires JWT
-                        .anyRequest().authenticated())
+                                                // H2 Console
+                                                .requestMatchers(
+                                                                "/h2-console/**")
+                                                .permitAll()
+                                                .requestMatchers(
+                                                                 "/swagger-ui.html",
+                                                                 "/swagger-ui/**"
+                                                        )
+                                                .permitAll()
+                                                .requestMatchers(
+                                                                "/v3/api-docs/**")
+                                                .permitAll()
 
-                .exceptionHandling(exception -> exception
-                        .authenticationEntryPoint(
-                                (request, response, authException) -> {
-                                        response.setStatus(
-                                                HttpServletResponse.SC_UNAUTHORIZED
-                                        );
+                                                // Everything else requires JWT
+                                                .anyRequest().authenticated())
 
-                                        response.setContentType(
-                                                "application/json"
-                                        );
+                                .exceptionHandling(exception -> exception
+                                                .authenticationEntryPoint(
+                                                                (request, response, authException) -> {
+                                                                        response.setStatus(
+                                                                                        HttpServletResponse.SC_UNAUTHORIZED);
 
-                                        response.getWriter().write(
-                                                """
-                                                {
-                                                 "status": 401,
-                                                "message": "Authentication required"
-                                                }
-                                                                """
-                                        );
-                                }
-                        )
-                )
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                                                                        response.setContentType(
+                                                                                        "application/json");
+
+                                                                        response.getWriter().write(
+                                                                                        """
+                                                                                                        {
+                                                                                                         "status": 401,
+                                                                                                        "message": "Authentication required"
+                                                                                                        }
+                                                                                                                        """);
+                                                                }))
+                                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
                 return http.build();
-    }
+        }
 
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:5173"));
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        @Bean
+        public CorsConfigurationSource corsConfigurationSource() {
+                CorsConfiguration configuration = new CorsConfiguration();
+                configuration.setAllowedOrigins(List.of("http://localhost:5173"));
+                configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+                configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
 
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration);
-        return source;
-    }
+                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+                source.registerCorsConfiguration("/**", configuration);
+                return source;
+        }
 }

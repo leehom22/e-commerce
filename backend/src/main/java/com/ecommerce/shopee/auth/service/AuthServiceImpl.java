@@ -21,9 +21,9 @@ import com.ecommerce.shopee.auth.role.RoleRepository;
 import com.ecommerce.shopee.auth.role.userRole.UserRole;
 import com.ecommerce.shopee.auth.role.userRole.UserRoleRepository;
 import com.ecommerce.shopee.auth.security.JwtService;
+import com.ecommerce.shopee.user.mapper.UserMapper;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 import com.ecommerce.shopee.user.userAccount.UserAccountRepository;
-import com.ecommerce.shopee.user.mapper.UserMapper;
 import com.ecommerce.shopee.user.userProfile.UserProfile;
 
 import jakarta.transaction.Transactional;
