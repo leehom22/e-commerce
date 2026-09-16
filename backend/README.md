@@ -1,3 +1,8 @@
+# Link 
+1. h2-console: http://localhost:8080/h2-console
+2. swagger-ui: http://localhost:8080/swagger-ui.html
+3. 
+
 // Access h2 database with 
 
 1. localhost:8080/h2-console
@@ -25,4 +30,3 @@ spring.jpa.show-sql=true
 1. Creaet .http file 
 2. Write the endpoint 
 3. Click Ctrl + Alt + R / right click -> Send Request
-
