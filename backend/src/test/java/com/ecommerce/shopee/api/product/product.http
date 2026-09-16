@@ -1,0 +1,246 @@
+@baseUrl = http://localhost:8080
+@productId = 1
+@variantId = 1
+@imageId = 1
+@inventoryId = 1
+@categoryId = 1
+
+### Login
+POST http://localhost:8080/api/public/auth/login
+Content-Type: application/json
+
+{
+    "email": "james@gmail.com",
+    "password": "123456"
+}
+
+##################################################
+# PRODUCT
+##################################################
+
+### Create Category
+POST http://localhost:8080/api/public/categories
+Content-Type: application/json
+
+{
+    "categoryName": "Electronics"
+}
+
+### Get All Categories
+GET http://localhost:8080/api/public/categories
+
+### Get Category By ID
+GET http://localhost:8080/api/public/categories/1
+
+### Update Category
+PUT http://localhost:8080/api/public/categories/1
+Content-Type: application/json
+
+{
+    "categoryName": "Computer & Electronics"
+}
+
+### Delete Category
+DELETE http://localhost:8080/api/public/categories/1
+
+### Create Product
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc4OTUzNjk1NiwiZXhwIjoxNzg5NTM3ODU2fQ.k-IL6e-WtFtBrp09R60acgqrxJE1v3uqfAXcgFGYOU7vWn4zK7A814eOaX6SoTuf
+
+{
+    "category": {
+        "categoryId": {{categoryId}}
+    },
+    "sellerId": 1,
+    "name": "Wireless Mechanical Keyboard",
+    "description": "RGB wireless mechanical keyboard with hot-swappable switches",
+    "brand": "Keychron",
+    "status": "ACTIVE"
+}
+
+
+### Get All Products
+GET {{baseUrl}}/api/products
+
+
+### Get Product By ID
+GET {{baseUrl}}/api/products/{{productId}}
+
+
+### Get Products By Category
+GET {{baseUrl}}/api/products/category/{{categoryId}}
+
+
+### Get Products By Seller
+GET {{baseUrl}}/api/products/seller/1
+
+
+### Get Products By Status
+GET {{baseUrl}}/api/products/status/ACTIVE
+
+
+### Update Product
+PUT {{baseUrl}}/api/products/{{productId}}
+Content-Type: application/json
+
+{
+    "category": {
+        "categoryId": {{categoryId}}
+    },
+    "sellerId": 1,
+    "name": "Wireless Mechanical Keyboard Pro",
+    "description": "Updated RGB wireless mechanical keyboard",
+    "brand": "Keychron",
+    "status": "ACTIVE"
+}
+
+
+### Delete Product
+DELETE {{baseUrl}}/api/products/{{productId}}
+
+
+##################################################
+# PRODUCT VARIANT
+##################################################
+
+### Create Product Variant
+POST {{baseUrl}}/api/product-variants
+Content-Type: application/json
+
+{
+    "product": {
+        "id": {{productId}}
+    },
+    "sku": "KB-BLK-RGB-001",
+    "price": 299.90,
+    "color": "Black",
+    "size": "Full Size",
+    "weight": 0.85,
+    "status": "ACTIVE"
+}
+
+
+### Get All Product Variants
+GET {{baseUrl}}/api/product-variants
+
+
+### Get Product Variant By ID
+GET {{baseUrl}}/api/product-variants/{{variantId}}
+
+
+### Get Variants By Product
+GET {{baseUrl}}/api/product-variants/product/{{productId}}
+
+
+### Update Product Variant
+PUT {{baseUrl}}/api/product-variants/{{variantId}}
+Content-Type: application/json
+
+{
+    "product": {
+        "id": {{productId}}
+    },
+    "sku": "KB-BLK-RGB-001",
+    "price": 329.90,
+    "color": "Black",
+    "size": "Full Size",
+    "weight": 0.85,
+    "status": "ACTIVE"
+}
+
+
+### Delete Product Variant
+DELETE {{baseUrl}}/api/product-variants/{{variantId}}
+
+
+##################################################
+# PRODUCT IMAGE
+##################################################
+
+### Create Product Image
+POST {{baseUrl}}/api/product-images
+Content-Type: application/json
+
+{
+    "product": {
+        "id": {{productId}}
+    },
+    "imageUrl": "https://example.com/images/products/keyboard-main.jpg",
+    "displayOrder": 1
+}
+
+
+### Get All Product Images
+GET {{baseUrl}}/api/product-images
+
+
+### Get Product Image By ID
+GET {{baseUrl}}/api/product-images/{{imageId}}
+
+
+### Get Images By Product
+GET {{baseUrl}}/api/product-images/product/{{productId}}
+
+
+### Update Product Image
+PUT {{baseUrl}}/api/product-images/{{imageId}}
+Content-Type: application/json
+
+{
+    "product": {
+        "id": {{productId}}
+    },
+    "imageUrl": "https://example.com/images/products/keyboard-updated.jpg",
+    "displayOrder": 1
+}
+
+
+### Delete Product Image
+DELETE {{baseUrl}}/api/product-images/{{imageId}}
+
+
+##################################################
+# INVENTORY
+##################################################
+
+### Create Inventory
+POST {{baseUrl}}/api/inventory
+Content-Type: application/json
+
+{
+    "variant": {
+        "id": {{variantId}}
+    },
+    "stockQuantity": 100,
+    "reservedQuantity": 5
+}
+
+
+### Get All Inventory
+GET {{baseUrl}}/api/inventory
+
+
+### Get Inventory By ID
+GET {{baseUrl}}/api/inventory/{{inventoryId}}
+
+
+### Get Inventory By Variant
+GET {{baseUrl}}/api/inventory/variant/{{variantId}}
+
+
+### Update Inventory
+PUT {{baseUrl}}/api/inventory/{{inventoryId}}
+Content-Type: application/json
+
+{
+    "variant": {
+        "id": {{variantId}}
+    },
+    "stockQuantity": 150,
+    "reservedQuantity": 10
+}
+
+
+### Delete Inventory
+DELETE {{baseUrl}}/api/inventory/{{inventoryId}}

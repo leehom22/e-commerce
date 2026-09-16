@@ -1,0 +1,64 @@
+@baseUrl = http://localhost:8080
+@productId = 1
+@variantId = 1
+@imageId = 1
+@inventoryId = 1
+@categoryId = 1
+
+##################################################
+# PRODUCT - ERROR CASES
+##################################################
+
+### Get Product - Invalid ID
+GET {{baseUrl}}/api/products/999999
+
+
+### Update Product - Non Existing ID
+PUT {{baseUrl}}/api/products/999999
+Content-Type: application/json
+
+{
+    "category": {
+        "categoryId": {{categoryId}}
+    },
+    "sellerId": 1,
+    "name": "Non Existing Product",
+    "description": "Test product",
+    "brand": "Test Brand",
+    "status": "ACTIVE"
+}
+
+
+### Delete Product - Non Existing ID
+DELETE {{baseUrl}}/api/products/999999
+
+
+### Create Product - Missing Name
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+    "category": {
+        "categoryId": {{categoryId}}
+    },
+    "sellerId": 1,
+    "description": "Product without name",
+    "brand": "Test Brand",
+    "status": "ACTIVE"
+}
+
+
+### Create Product - Empty Name
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+    "category": {
+        "categoryId": {{categoryId}}
+    },
+    "sellerId": 1,
+    "name": "",
+    "description": "Product with empty name",
+    "brand": "Test Brand",
+    "status": "ACTIVE"
+}
