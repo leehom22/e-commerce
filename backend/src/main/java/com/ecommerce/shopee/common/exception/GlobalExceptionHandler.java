@@ -29,7 +29,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
         return response(HttpStatus.NOT_FOUND, ex.getMessage());
-    }
+    }   
+
+    @ExceptionHandler(ResourceConflictException .class)
+    public ResponseEntity<ErrorResponse> handleResourceConflictException(ResourceConflictException ex) {
+        return response(HttpStatus.CONFLICT, ex.getMessage());
+    }   
 
     private ResponseEntity<ErrorResponse> response(HttpStatus status, String message) {
         return ResponseEntity.status(status).body(new ErrorResponse(status.value(), message));
