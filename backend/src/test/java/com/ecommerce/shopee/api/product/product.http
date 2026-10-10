@@ -1,9 +1,10 @@
 @baseUrl = http://localhost:8080
-@productId = 1
-@variantId = 1
-@imageId = 1
-@inventoryId = 1
-@categoryId = 1
+@productId = 10
+@variantId = 20
+@imageId = 10
+@inventoryId = 10
+@categoryId = 10
+@token = eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc5MDAwOTI0NSwiZXhwIjoxNzkwMDEwMTQ1fQ.OhzeD0v6ivWoP2GZl_6kMfmOEItXMiVCyI5j2PRDf6NE8VlD5rccRx2gYQzQ6nIN
 
 ### Login
 POST http://localhost:8080/api/public/auth/login
@@ -21,6 +22,7 @@ Content-Type: application/json
 ### Create Category
 POST http://localhost:8080/api/public/categories
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
     "categoryName": "Electronics"
@@ -28,13 +30,16 @@ Content-Type: application/json
 
 ### Get All Categories
 GET http://localhost:8080/api/public/categories
+Authorization: Bearer {{token}}
 
 ### Get Category By ID
-GET http://localhost:8080/api/public/categories/1
+GET http://localhost:8080/api/public/categories/10
+Authorization: Bearer {{token}}
 
 ### Update Category
-PUT http://localhost:8080/api/public/categories/1
+PUT http://localhost:8080/api/public/categories/2
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
     "categoryName": "Computer & Electronics"
@@ -42,16 +47,15 @@ Content-Type: application/json
 
 ### Delete Category
 DELETE http://localhost:8080/api/public/categories/1
+Authorization: Bearer {{token}}
 
 ### Create Product
 POST {{baseUrl}}/api/products
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc4OTUzNjk1NiwiZXhwIjoxNzg5NTM3ODU2fQ.k-IL6e-WtFtBrp09R60acgqrxJE1v3uqfAXcgFGYOU7vWn4zK7A814eOaX6SoTuf
+Authorization: Bearer {{token}}
 
 {
-    "category": {
-        "categoryId": {{categoryId}}
-    },
+    "categoryId": {{categoryId}},
     "sellerId": 1,
     "name": "Wireless Mechanical Keyboard",
     "description": "RGB wireless mechanical keyboard with hot-swappable switches",
@@ -62,32 +66,32 @@ Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c
 
 ### Get All Products
 GET {{baseUrl}}/api/products
-
+Authorization: Bearer {{token}}
 
 ### Get Product By ID
 GET {{baseUrl}}/api/products/{{productId}}
+Authorization: Bearer {{token}}
 
 
 ### Get Products By Category
 GET {{baseUrl}}/api/products/category/{{categoryId}}
-
+Authorization: Bearer {{token}}
 
 ### Get Products By Seller
 GET {{baseUrl}}/api/products/seller/1
-
+Authorization: Bearer {{token}}
 
 ### Get Products By Status
 GET {{baseUrl}}/api/products/status/ACTIVE
-
+Authorization: Bearer {{token}}
 
 ### Update Product
 PUT {{baseUrl}}/api/products/{{productId}}
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
-    "category": {
-        "categoryId": {{categoryId}}
-    },
+    "categoryId": {{categoryId}},
     "sellerId": 1,
     "name": "Wireless Mechanical Keyboard Pro",
     "description": "Updated RGB wireless mechanical keyboard",
@@ -98,7 +102,7 @@ Content-Type: application/json
 
 ### Delete Product
 DELETE {{baseUrl}}/api/products/{{productId}}
-
+Authorization: Bearer {{token}}
 
 ##################################################
 # PRODUCT VARIANT
@@ -107,11 +111,10 @@ DELETE {{baseUrl}}/api/products/{{productId}}
 ### Create Product Variant
 POST {{baseUrl}}/api/product-variants
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
-    "product": {
-        "id": {{productId}}
-    },
+    "productId": {{productId}},
     "sku": "KB-BLK-RGB-001",
     "price": 299.90,
     "color": "Black",
@@ -123,24 +126,23 @@ Content-Type: application/json
 
 ### Get All Product Variants
 GET {{baseUrl}}/api/product-variants
-
+Authorization: Bearer {{token}}
 
 ### Get Product Variant By ID
 GET {{baseUrl}}/api/product-variants/{{variantId}}
-
+Authorization: Bearer {{token}}
 
 ### Get Variants By Product
 GET {{baseUrl}}/api/product-variants/product/{{productId}}
-
+Authorization: Bearer {{token}}
 
 ### Update Product Variant
 PUT {{baseUrl}}/api/product-variants/{{variantId}}
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
-    "product": {
-        "id": {{productId}}
-    },
+    "productId": {{productId}},
     "sku": "KB-BLK-RGB-001",
     "price": 329.90,
     "color": "Black",
@@ -152,7 +154,7 @@ Content-Type: application/json
 
 ### Delete Product Variant
 DELETE {{baseUrl}}/api/product-variants/{{variantId}}
-
+Authorization: Bearer {{token}}
 
 ##################################################
 # PRODUCT IMAGE
@@ -161,36 +163,35 @@ DELETE {{baseUrl}}/api/product-variants/{{variantId}}
 ### Create Product Image
 POST {{baseUrl}}/api/product-images
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
-    "product": {
-        "id": {{productId}}
-    },
-    "imageUrl": "https://example.com/images/products/keyboard-main.jpg",
+    "productId": {{productId}},
+    "imageUrl": "https://example.com/images/products/keyboard-white-main.jpg",
     "displayOrder": 1
 }
 
 
 ### Get All Product Images
 GET {{baseUrl}}/api/product-images
-
+Authorization: Bearer {{token}}
 
 ### Get Product Image By ID
 GET {{baseUrl}}/api/product-images/{{imageId}}
+Authorization: Bearer {{token}}
 
 
 ### Get Images By Product
 GET {{baseUrl}}/api/product-images/product/{{productId}}
-
+Authorization: Bearer {{token}}
 
 ### Update Product Image
 PUT {{baseUrl}}/api/product-images/{{imageId}}
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
-    "product": {
-        "id": {{productId}}
-    },
+    "productId": {{productId}},
     "imageUrl": "https://example.com/images/products/keyboard-updated.jpg",
     "displayOrder": 1
 }
@@ -198,7 +199,7 @@ Content-Type: application/json
 
 ### Delete Product Image
 DELETE {{baseUrl}}/api/product-images/{{imageId}}
-
+Authorization: Bearer {{token}}
 
 ##################################################
 # INVENTORY
@@ -207,11 +208,10 @@ DELETE {{baseUrl}}/api/product-images/{{imageId}}
 ### Create Inventory
 POST {{baseUrl}}/api/inventory
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
-    "variant": {
-        "id": {{variantId}}
-    },
+    "variantId": {{variantId}},
     "stockQuantity": 100,
     "reservedQuantity": 5
 }
@@ -219,24 +219,23 @@ Content-Type: application/json
 
 ### Get All Inventory
 GET {{baseUrl}}/api/inventory
-
+Authorization: Bearer {{token}}
 
 ### Get Inventory By ID
 GET {{baseUrl}}/api/inventory/{{inventoryId}}
-
+Authorization: Bearer {{token}}
 
 ### Get Inventory By Variant
 GET {{baseUrl}}/api/inventory/variant/{{variantId}}
-
+Authorization: Bearer {{token}}
 
 ### Update Inventory
 PUT {{baseUrl}}/api/inventory/{{inventoryId}}
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
-    "variant": {
-        "id": {{variantId}}
-    },
+    "variantId": {{variantId}},
     "stockQuantity": 150,
     "reservedQuantity": 10
 }
@@ -244,3 +243,4 @@ Content-Type: application/json
 
 ### Delete Inventory
 DELETE {{baseUrl}}/api/inventory/{{inventoryId}}
+Authorization: Bearer {{token}}

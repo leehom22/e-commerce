@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.product.Product;
 import com.ecommerce.shopee.product.ProductRepository;
 import com.ecommerce.shopee.product.category.Category;
@@ -32,7 +33,7 @@ public class ProductServiceImpl implements ProductService {
 
         Category category = categoryRepository.findById(request.getCategoryId())
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Category not found with id: " + request.getCategoryId()
                         ));
 
@@ -58,7 +59,7 @@ public class ProductServiceImpl implements ProductService {
 
         Product product = productRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Product not found with id: " + id
                         ));
 
@@ -73,7 +74,7 @@ public class ProductServiceImpl implements ProductService {
 
         Product product = productRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Product not found with id: " + id
                         ));
 
@@ -89,7 +90,7 @@ public class ProductServiceImpl implements ProductService {
 
         Product product = productRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Product not found with id: " + id
                         ));
 

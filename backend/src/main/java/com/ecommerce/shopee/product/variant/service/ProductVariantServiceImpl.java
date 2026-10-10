@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.product.Product;
 import com.ecommerce.shopee.product.ProductRepository;
 import com.ecommerce.shopee.product.variant.ProductVariant;
@@ -41,7 +42,7 @@ public class ProductVariantServiceImpl implements ProductVariantService {
         Product product = productRepository.findById(
                 request.getProductId()
         ).orElseThrow(() ->
-                new RuntimeException(
+                new ResourceNotFoundException(
                         "Product not found with id: "
                                 + request.getProductId()
                 )
@@ -91,7 +92,7 @@ public class ProductVariantServiceImpl implements ProductVariantService {
         ProductVariant variant =
                 variantRepository.findById(id)
                         .orElseThrow(() ->
-                                new RuntimeException(
+                                new ResourceNotFoundException(
                                         "Product variant not found with id: "
                                                 + id
                                 )
@@ -115,7 +116,7 @@ public class ProductVariantServiceImpl implements ProductVariantService {
         ProductVariant existingVariant =
                 variantRepository.findById(id)
                         .orElseThrow(() ->
-                                new RuntimeException(
+                                new ResourceNotFoundException(
                                         "Product variant not found with id: "
                                                 + id
                                 )
@@ -126,7 +127,7 @@ public class ProductVariantServiceImpl implements ProductVariantService {
                 productRepository.findById(
                         request.getProductId()
                 ).orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Product not found with id: "
                                         + request.getProductId()
                         )
@@ -162,7 +163,7 @@ public class ProductVariantServiceImpl implements ProductVariantService {
         ProductVariant existingVariant =
                 variantRepository.findById(id)
                         .orElseThrow(() ->
-                                new RuntimeException(
+                                new ResourceNotFoundException(
                                         "Product variant not found with id: "
                                                 + id
                                 )

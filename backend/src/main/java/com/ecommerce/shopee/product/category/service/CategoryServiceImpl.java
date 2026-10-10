@@ -5,7 +5,9 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ecommerce.shopee.common.exception.ResourceConflictException;
 import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
+import com.ecommerce.shopee.product.ProductRepository;
 import com.ecommerce.shopee.product.category.Category;
 import com.ecommerce.shopee.product.category.CategoryRepository;
 import com.ecommerce.shopee.product.category.dto.CategoryResponse;
@@ -21,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 public class CategoryServiceImpl implements CategoryService {
 
     private final CategoryRepository categoryRepository;
+    private final ProductRepository productRepository;
     private final CategoryMapper categoryMapper;
 
     @Override
@@ -78,15 +81,19 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     @Override
-    public void deleteCategory(Long categoryId) {
+        public void deleteCategory(Long categoryId) {
 
-        Category category = categoryRepository.findById(categoryId)
-                .orElseThrow(() ->
-                    new ResourceNotFoundException(
-                        "Category not found with id: " + categoryId
-                    )
-                );
+                Category category = categoryRepository.findById(categoryId)
+                                .orElseThrow(() -> new ResourceNotFoundException(
+                                                "Category not found with id: " + categoryId));
 
-        categoryRepository.delete(category);
-    }
+                boolean hasProducts = productRepository.existsByCategory_CategoryId(categoryId);
+
+                if (hasProducts) {
+                        throw new ResourceConflictException(
+                                        "Cannot delete category because products are associated with it");
+                }
+
+                categoryRepository.delete(category);
+        }
 }

@@ -1,5 +1,6 @@
 package com.ecommerce.shopee.product.inventory.service;
 
+import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.product.inventory.Inventory;
 import com.ecommerce.shopee.product.inventory.InventoryRepository;
 import com.ecommerce.shopee.product.inventory.dto.CreateInventoryRequest;
@@ -31,7 +32,7 @@ public class InventoryServiceImpl implements InventoryService {
         // Find the product variant
         ProductVariant variant = productVariantRepository
                 .findById(request.getVariantId())
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Product variant not found with id: " + request.getVariantId()
                 ));
 
@@ -65,7 +66,7 @@ public class InventoryServiceImpl implements InventoryService {
     public InventoryResponse getInventoryById(Long id) {
 
         Inventory inventory = inventoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Inventory not found with id: " + id
                 ));
 
@@ -79,7 +80,7 @@ public class InventoryServiceImpl implements InventoryService {
 
         Inventory inventory = inventoryRepository
                 .findByVariant_Id(variantId)
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Inventory not found for variant id: " + variantId
                 ));
 
@@ -95,14 +96,14 @@ public class InventoryServiceImpl implements InventoryService {
 
         // Find existing inventory
         Inventory existing = inventoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Inventory not found with id: " + id
                 ));
 
         // Find product variant
         ProductVariant variant = productVariantRepository
                 .findById(request.getVariantId())
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Product variant not found with id: " + request.getVariantId()
                 ));
 
@@ -124,7 +125,7 @@ public class InventoryServiceImpl implements InventoryService {
     public void deleteInventory(Long id) {
 
         Inventory existing = inventoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Inventory not found with id: " + id
                 ));
 

@@ -30,26 +30,26 @@ public class ProductController {
     private final ProductService productService;
 
     @PostMapping
-    @Operation(summary = "Product catalog endpoint")
+    @Operation(summary = "Create product")
     public ResponseEntity<ProductResponse> createProduct(@RequestBody CreateProductRequest product) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(productService.createProduct(product));
     }
     
     @GetMapping
-    @Operation(summary = "Product catalog endpoint")
+    @Operation(summary = "Get all products")
     public ResponseEntity<List<ProductResponse>> getAllProducts() {
         return ResponseEntity.ok(productService.getAllProducts());
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Product catalog endpoint")
+    @Operation(summary = "Get product by ID")
     public ResponseEntity<ProductResponse> getProductById(@PathVariable Long id) {
         return ResponseEntity.ok(productService.getProductById(id));
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Product catalog endpoint")
+    @Operation(summary = "Update product")
     public ResponseEntity<ProductResponse> updateProduct(
             @PathVariable Long id,
             @RequestBody UpdateProductRequest product
@@ -58,14 +58,14 @@ public class ProductController {
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "Product catalog endpoint")
+    @Operation(summary = "Delete product by id")
     public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
         productService.deleteProduct(id);
         return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/category/{categoryId}")
-    @Operation(summary = "Product catalog endpoint")
+    @Operation(summary = "Get product by category")
     public ResponseEntity<List<ProductResponse>> getProductsByCategory(
             @PathVariable Long categoryId
     ) {
@@ -73,7 +73,7 @@ public class ProductController {
     }
 
     @GetMapping("/seller/{sellerId}")
-    @Operation(summary = "Product catalog endpoint")
+    @Operation(summary = "Get product by seller")
     public ResponseEntity<List<ProductResponse>> getProductsBySeller(
             @PathVariable Long sellerId
     ) {
@@ -81,7 +81,7 @@ public class ProductController {
     }
 
     @GetMapping("/status/{status}")
-    @Operation(summary = "Product catalog endpoint")
+    @Operation(summary = "Get product by status")
     public ResponseEntity<List<ProductResponse>> getProductsByStatus(
             @PathVariable String status
     ) {

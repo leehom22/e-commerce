@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.product.Product;
 import com.ecommerce.shopee.product.ProductRepository;
 import com.ecommerce.shopee.product.image.ProductImage;
@@ -41,7 +42,7 @@ public class ProductImageServiceImpl implements ProductImageService {
         Product product = productRepository.findById(
                 request.getProductId()
         ).orElseThrow(() ->
-                new RuntimeException(
+                new ResourceNotFoundException(
                         "Product not found with id: "
                                 + request.getProductId()
                 )
@@ -88,7 +89,7 @@ public class ProductImageServiceImpl implements ProductImageService {
 
         ProductImage image = imageRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Image not found with id: " + id
                         )
                 );
@@ -111,7 +112,7 @@ public class ProductImageServiceImpl implements ProductImageService {
         ProductImage existingImage =
                 imageRepository.findById(id)
                         .orElseThrow(() ->
-                                new RuntimeException(
+                                new ResourceNotFoundException(
                                         "Image not found with id: " + id
                                 )
                         );
@@ -120,7 +121,7 @@ public class ProductImageServiceImpl implements ProductImageService {
         Product product = productRepository.findById(
                 request.getProductId()
         ).orElseThrow(() ->
-                new RuntimeException(
+                new ResourceNotFoundException(
                         "Product not found with id: "
                                 + request.getProductId()
                 )
@@ -156,7 +157,7 @@ public class ProductImageServiceImpl implements ProductImageService {
         ProductImage existingImage =
                 imageRepository.findById(id)
                         .orElseThrow(() ->
-                                new RuntimeException(
+                                new ResourceNotFoundException(
                                         "Image not found with id: " + id
                                 )
                         );

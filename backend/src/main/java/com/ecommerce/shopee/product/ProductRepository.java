@@ -10,4 +10,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     List<Product> findBySellerId(Long sellerId);
     
     List<Product> findByStatus(String status);
+
+    boolean existsByCategory_CategoryId(Long categoryId); 
 }
