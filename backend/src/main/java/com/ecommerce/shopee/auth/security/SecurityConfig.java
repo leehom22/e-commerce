@@ -70,11 +70,11 @@ public class SecurityConfig {
 
                                                                         response.getWriter().write(
                                                                                         """
-                                                                                                        {
-                                                                                                         "status": 401,
-                                                                                                        "message": "Authentication required"
-                                                                                                        }
-                                                                                                                        """);
+                                                                                                {
+                                                                                                        "status": 401,
+                                                                                                "message": "Authentication required"
+                                                                                                }
+                                                                                                                """);
                                                                 }))
                                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
                 return http.build();
