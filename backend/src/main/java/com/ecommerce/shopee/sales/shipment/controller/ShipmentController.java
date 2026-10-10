@@ -1,0 +1,38 @@
+package com.ecommerce.shopee.sales.shipment.controller;
+
+import com.ecommerce.shopee.sales.shipment.dto.ShipmentRequest;
+import com.ecommerce.shopee.sales.shipment.dto.ShipmentResponse;
+import com.ecommerce.shopee.sales.shipment.dto.ShipmentStatusRequest;
+import com.ecommerce.shopee.sales.shipment.service.ShipmentService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.*;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/shipments")
+@RequiredArgsConstructor
+@Tag(name = "Shipments", description = "Shipment management APIs")
+public class ShipmentController {
+    private final ShipmentService service;
+
+    @PostMapping
+    @Operation(summary = "Create shipment")
+    public ResponseEntity<ShipmentResponse> create(@Valid @RequestBody ShipmentRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
+    }
+
+    @GetMapping("/{id}")
+    public ShipmentResponse getById(@PathVariable Long id) { return service.getById(id); }
+
+    @GetMapping("/order/{orderId}")
+    public List<ShipmentResponse> getByOrder(@PathVariable Long orderId) { return service.getByOrder(orderId); }
+
+    @PatchMapping("/{id}/status")
+    public ShipmentResponse updateStatus(@PathVariable Long id, @Valid @RequestBody ShipmentStatusRequest request) {
+        return service.updateStatus(id, request);
+    }
+}

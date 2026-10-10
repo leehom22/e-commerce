@@ -1,0 +1,46 @@
+package com.ecommerce.shopee.sales.coupon.controller;
+
+import com.ecommerce.shopee.sales.coupon.dto.CouponRequest;
+import com.ecommerce.shopee.sales.coupon.dto.CouponResponse;
+import com.ecommerce.shopee.sales.coupon.service.CouponService;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.*;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+
+@RestController 
+@RequestMapping ("/api/coupons")
+@RequiredArgsConstructor 
+@Tag (name = "Coupons", description = "Coupon management APIs")
+public class CouponController {
+    private final CouponService service;
+
+    @PostMapping 
+    @Operation (summary = "Create coupon")
+    public ResponseEntity<CouponResponse> create(@Valid @RequestBody CouponRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
+    }
+
+    @GetMapping
+    public List<CouponResponse> getAll() { return service.getAll(); }
+
+    @GetMapping("/{id}")
+    public CouponResponse getById(@PathVariable Long id) { return service.getById(id); }
+
+    @GetMapping("/code/{code}")
+    public CouponResponse getByCode(@PathVariable String code) { return service.getByCode(code); }
+
+    @PutMapping("/{id}")
+    public CouponResponse update(@PathVariable Long id, @Valid @RequestBody CouponRequest request) {
+        return service.update(id, request);
+    }
+
+    @DeleteMapping ("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) { service.delete(id); }
+}

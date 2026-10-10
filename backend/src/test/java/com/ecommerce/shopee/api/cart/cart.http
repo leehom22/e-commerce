@@ -1,0 +1,54 @@
+@token = eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc5MDQ5NzM3NSwiZXhwIjoxNzkwNDk4Mjc1fQ.1kU3Y0OaG74OjrE5ScKfkaCX4ZZK9E73ZOtsJ7p84NmtN0BDqMlEEhvnYdzkQmQv
+
+### Login
+POST http://localhost:8080/api/public/auth/login
+Content-Type: application/json
+
+{
+    "email": "james@gmail.com",
+    "password": "123456"
+}
+
+### Create Cart
+POST http://localhost:8080/api/carts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+### Add Item To Cart
+POST http://localhost:8080/api/cart-items/cart/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "variantId": 1,
+    "quantity": 2
+}
+
+### Update Cart Item
+PUT http://localhost:8080/api/cart-items/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "quantity": 5
+}
+
+### Add To Wishlist
+POST http://localhost:8080/api/wishlists
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "userId": 1,
+    "variantId": 1
+}
+
+### Add To Wishlist
+POST http://localhost:8080/api/wishlists
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "userId": 1,
+    "variantId": 1
+}

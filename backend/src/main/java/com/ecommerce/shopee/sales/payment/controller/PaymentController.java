@@ -1,0 +1,40 @@
+package com.ecommerce.shopee.sales.payment.controller;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.*;
+import org.springframework.web.bind.annotation.*;
+
+import com.ecommerce.shopee.sales.payment.dto.PaymentRequest;
+import com.ecommerce.shopee.sales.payment.dto.PaymentResponse;
+import com.ecommerce.shopee.sales.payment.dto.PaymentStatusRequest;
+import com.ecommerce.shopee.sales.payment.service.PaymentService;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/payments")
+@RequiredArgsConstructor 
+@Tag(name = "Payments", description = "Payment management APIs")
+public class PaymentController {
+    private final PaymentService service;
+
+    @PostMapping
+    @Operation(summary = "Create payment")
+    public ResponseEntity<PaymentResponse> create(@Valid @RequestBody PaymentRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
+    }
+
+    @GetMapping("/{id}")
+    public PaymentResponse getById(@PathVariable Long id) { return service.getById(id); }
+
+    @GetMapping("/order/{orderId}")
+    public List<PaymentResponse> getByOrder(@PathVariable Long orderId) { return service.getByOrder(orderId); }
+
+    @PatchMapping("/{id}/status")
+    public PaymentResponse updateStatus(@PathVariable Long id, @Valid @RequestBody PaymentStatusRequest request) {
+        return service.updateStatus(id, request);
+    }
+}
