@@ -16,7 +16,6 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.RequiredArgsConstructor;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,7 +24,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController 
 @RequestMapping("/api/carts")
-@RequiredArgsConstructor 
 @Tag(
     name = "Shopping Cart",
     description = "Shopping cart management APIs"
@@ -33,6 +31,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 public class CartController {
     
     private final CartService cartService;
+
+    public CartController(CartService cartService) {
+        this.cartService = cartService;
+    }
 
     @PostMapping 
     @Operation(

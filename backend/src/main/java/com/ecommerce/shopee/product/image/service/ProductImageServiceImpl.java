@@ -15,10 +15,7 @@ import com.ecommerce.shopee.product.image.dto.ProductImageResponse;
 import com.ecommerce.shopee.product.image.dto.UpdateProductImageRequest;
 import com.ecommerce.shopee.product.image.mapper.ProductImageMapper;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class ProductImageServiceImpl implements ProductImageService {
 
@@ -28,6 +25,14 @@ public class ProductImageServiceImpl implements ProductImageService {
 
     private final ProductImageMapper imageMapper;
 
+    public ProductImageServiceImpl(
+            ProductImageRepository imageRepository,
+            ProductRepository productRepository,
+            ProductImageMapper imageMapper) {
+        this.imageRepository = imageRepository;
+        this.productRepository = productRepository;
+        this.imageMapper = imageMapper;
+    }
 
     // =========================================================
     // CREATE

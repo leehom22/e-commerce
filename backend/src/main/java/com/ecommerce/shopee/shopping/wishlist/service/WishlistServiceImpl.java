@@ -17,10 +17,7 @@ import com.ecommerce.shopee.shopping.wishlist.mapper.WishlistMapper;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 import com.ecommerce.shopee.user.userAccount.UserAccountRepository;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class WishlistServiceImpl implements WishlistService {
 
@@ -28,6 +25,17 @@ public class WishlistServiceImpl implements WishlistService {
     private final UserAccountRepository userAccountRepository;
     private final ProductVariantRepository variantRepository;
     private final WishlistMapper wishlistMapper;
+
+    public WishlistServiceImpl(
+            WishlistRepository wishlistRepository,
+            UserAccountRepository userAccountRepository,
+            ProductVariantRepository variantRepository,
+            WishlistMapper wishlistMapper) {
+        this.wishlistRepository = wishlistRepository;
+        this.userAccountRepository = userAccountRepository;
+        this.variantRepository = variantRepository;
+        this.wishlistMapper = wishlistMapper;
+    }
 
     @Override
     public WishlistResponse addToWishlist(CreateWishlistRequest request) {

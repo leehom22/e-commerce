@@ -13,18 +13,25 @@ import com.ecommerce.shopee.shopping.cart.mapper.CartMapper;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 import com.ecommerce.shopee.user.userAccount.UserAccountRepository;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j 
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class CartServiceImpl implements CartService {
 
     private final CartRepository cartRepository;
     private final UserAccountRepository userAccountRepository;
     private final CartMapper cartMapper;
+
+    public CartServiceImpl(
+            CartRepository cartRepository,
+            UserAccountRepository userAccountRepository,
+            CartMapper cartMapper) {
+        this.cartRepository = cartRepository;
+        this.userAccountRepository = userAccountRepository;
+        this.cartMapper = cartMapper;
+    }
 
     @Override
     public CartResponse createCart(String email) {

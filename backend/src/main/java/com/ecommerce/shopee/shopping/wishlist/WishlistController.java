@@ -23,11 +23,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/wishlists")
-@RequiredArgsConstructor
 @Tag(
     name = "Wishlist",
     description = "Wishlist management APIs"
@@ -35,6 +33,10 @@ import lombok.RequiredArgsConstructor;
 public class WishlistController {
 
     private final WishlistService wishlistService;
+
+    public WishlistController(WishlistService wishlistService) {
+        this.wishlistService = wishlistService;
+    }
 
     @PostMapping
     @Operation(

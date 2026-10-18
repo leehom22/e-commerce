@@ -19,10 +19,7 @@ import com.ecommerce.shopee.shopping.cartItem.dto.UpdateCartItemRequest;
 import com.ecommerce.shopee.shopping.cartItem.mapper.CartItemMapper;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional 
 public class CartItemServiceImpl implements CartItemService {
 
@@ -30,6 +27,17 @@ public class CartItemServiceImpl implements CartItemService {
     private final CartRepository cartRepository;
     private final ProductVariantRepository variantRepository;
     private final CartItemMapper cartItemMapper;
+
+    public CartItemServiceImpl(
+            CartItemRepository cartItemRepository,
+            CartRepository cartRepository,
+            ProductVariantRepository variantRepository,
+            CartItemMapper cartItemMapper) {
+        this.cartItemRepository = cartItemRepository;
+        this.cartRepository = cartRepository;
+        this.variantRepository = variantRepository;
+        this.cartItemMapper = cartItemMapper;
+    }
 
     @Override 
     public CartItemResponse addItem(

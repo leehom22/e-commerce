@@ -26,11 +26,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
 
-import lombok.RequiredArgsConstructor;
-
 @RestController
 @RequestMapping("/api/product-variants")
-@RequiredArgsConstructor
 @Tag(
         name = "Product Variants",
         description = "Product variant management APIs"
@@ -39,6 +36,9 @@ public class ProductVariantController {
 
     private final ProductVariantService variantService;
 
+    public ProductVariantController(ProductVariantService variantService) {
+        this.variantService = variantService;
+    }
 
     // =========================================================
     // CREATE

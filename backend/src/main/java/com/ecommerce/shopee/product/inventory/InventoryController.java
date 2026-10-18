@@ -24,11 +24,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/inventory")
-@RequiredArgsConstructor
 @Tag(
     name = "Inventory",
     description = "Inventory management APIs"
@@ -37,6 +35,9 @@ public class InventoryController {
 
     private final InventoryService inventoryService;
 
+    public InventoryController(InventoryService inventoryService) {
+        this.inventoryService = inventoryService;
+    }
 
     // =========================================================
     // CREATE

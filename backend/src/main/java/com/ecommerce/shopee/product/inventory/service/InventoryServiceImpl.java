@@ -9,15 +9,12 @@ import com.ecommerce.shopee.product.inventory.dto.UpdateInventoryRequest;
 import com.ecommerce.shopee.product.inventory.mapper.InventoryMapper;
 import com.ecommerce.shopee.product.variant.ProductVariant;
 import com.ecommerce.shopee.product.variant.ProductVariantRepository;
-
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class InventoryServiceImpl implements InventoryService {
 
@@ -25,6 +22,14 @@ public class InventoryServiceImpl implements InventoryService {
     private final ProductVariantRepository productVariantRepository;
     private final InventoryMapper inventoryMapper;
 
+    public InventoryServiceImpl(
+            InventoryRepository inventoryRepository,
+            ProductVariantRepository productVariantRepository,
+            InventoryMapper inventoryMapper) {
+        this.inventoryRepository = inventoryRepository;
+        this.productVariantRepository = productVariantRepository;
+        this.inventoryMapper = inventoryMapper;
+    }
 
     @Override
     public InventoryResponse createInventory(CreateInventoryRequest request) {

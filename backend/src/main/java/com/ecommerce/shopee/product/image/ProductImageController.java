@@ -26,11 +26,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
 
-import lombok.RequiredArgsConstructor;
-
 @RestController
 @RequestMapping("/api/product-images")
-@RequiredArgsConstructor
 @Tag(
         name = "Product Images",
         description = "Product image management APIs"
@@ -39,6 +36,9 @@ public class ProductImageController {
 
     private final ProductImageService imageService;
 
+    public ProductImageController(ProductImageService imageService) {
+        this.imageService = imageService;
+    }
 
     // =========================================================
     // CREATE

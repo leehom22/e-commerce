@@ -6,17 +6,19 @@ import com.ecommerce.shopee.audit.service.AuditLogService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/audit-logs")
-@RequiredArgsConstructor 
 @Tag(name = "Audit Logs", description = "Infrastructure and audit trail APIs")
 public class AuditLogController {
     private final AuditLogService service;
+
+    public AuditLogController(AuditLogService service) {
+        this.service = service;
+    }
 
     @PostMapping
     @Operation(summary = "Create audit log")

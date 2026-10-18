@@ -18,15 +18,22 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
 
 @Component
-@RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserAccountRepository userAccountRepository;
     private final UserRoleRepository userRoleRepository;
+
+    public JwtAuthenticationFilter(
+            JwtService jwtService,
+            UserAccountRepository userAccountRepository,
+            UserRoleRepository userRoleRepository) {
+        this.jwtService = jwtService;
+        this.userAccountRepository = userAccountRepository;
+        this.userRoleRepository = userRoleRepository;
+    }
 
     @Override
     protected void doFilterInternal(

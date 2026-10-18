@@ -15,16 +15,22 @@ import com.ecommerce.shopee.product.category.dto.CreateCategoryRequest;
 import com.ecommerce.shopee.product.category.dto.UpdateCategoryRequest;
 import com.ecommerce.shopee.product.category.mapper.CategoryMapper;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class CategoryServiceImpl implements CategoryService {
 
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
     private final CategoryMapper categoryMapper;
+
+    public CategoryServiceImpl(
+            CategoryRepository categoryRepository,
+            ProductRepository productRepository,
+            CategoryMapper categoryMapper) {
+        this.categoryRepository = categoryRepository;
+        this.productRepository = productRepository;
+        this.categoryMapper = categoryMapper;
+    }
 
     @Override
     @Transactional(readOnly = true)

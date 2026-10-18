@@ -15,16 +15,22 @@ import com.ecommerce.shopee.product.dto.ProductResponse;
 import com.ecommerce.shopee.product.dto.UpdateProductRequest;
 import com.ecommerce.shopee.product.mapper.ProductMapper;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class ProductServiceImpl implements ProductService {
 
     private final ProductMapper productMapper;
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+
+    public ProductServiceImpl(
+            ProductMapper productMapper,
+            ProductRepository productRepository,
+            CategoryRepository categoryRepository) {
+        this.productMapper = productMapper;
+        this.productRepository = productRepository;
+        this.categoryRepository = categoryRepository;
+    }
 
     @Override
     public ProductResponse createProduct(CreateProductRequest request) {

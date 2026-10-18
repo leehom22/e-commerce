@@ -23,11 +23,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 
 @RestController 
 @RequestMapping("/api/cart-items")
-@RequiredArgsConstructor
 @Tag(
     name = "Cart Items",
     description = "Shopping cart item management APIs"
@@ -35,6 +33,10 @@ import lombok.RequiredArgsConstructor;
 public class CartItemController {
     
     private final CartItemService cartItemService;
+
+    public CartItemController(CartItemService cartItemService) {
+        this.cartItemService = cartItemService;
+    }
 
     @PostMapping("/cart/{cartId}")
     @Operation(

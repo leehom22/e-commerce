@@ -11,15 +11,17 @@ import com.ecommerce.shopee.audit.mapper.AuditLogMapper;
 import com.ecommerce.shopee.audit.repository.AuditLogRepository;
 
 import jakarta.persistence.EntityNotFoundException;
-import lombok.RequiredArgsConstructor;
-
-@Service 
-@RequiredArgsConstructor 
-@Transactional 
+@Service
+@Transactional
 public class AuditLogServiceImpl implements AuditLogService {
     // Implementation of the AuditLogService methods
     private final AuditLogRepository repository;
     private final AuditLogMapper mapper;
+
+    public AuditLogServiceImpl(AuditLogRepository repository, AuditLogMapper mapper) {
+        this.repository = repository;
+        this.mapper = mapper;
+    }
 
     public AuditLogResponse create(AuditLogRequest request) {
         return mapper.toResponse(repository.save(mapper.toEntity(request)));
