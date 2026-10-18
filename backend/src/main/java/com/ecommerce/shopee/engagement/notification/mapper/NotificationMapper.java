@@ -1,12 +1,12 @@
-package com.ecommerce.shopee.sales.notification.mapper;
+package com.ecommerce.shopee.engagement.notification.mapper;
 
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-import com.ecommerce.shopee.sales.notification.Notification;
-import com.ecommerce.shopee.sales.notification.dto.NotificationRequest;
-import com.ecommerce.shopee.sales.notification.dto.NotificationResponse;
+import com.ecommerce.shopee.engagement.notification.Notification;
+import com.ecommerce.shopee.engagement.notification.dto.NotificationRequest;
+import com.ecommerce.shopee.engagement.notification.dto.NotificationResponse;
 
 @Mapper(componentModel = "spring")
 public interface NotificationMapper {

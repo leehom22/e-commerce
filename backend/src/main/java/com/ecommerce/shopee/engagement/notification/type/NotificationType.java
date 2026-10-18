@@ -1,4 +1,4 @@
-package com.ecommerce.shopee.sales.notification.type;
+package com.ecommerce.shopee.engagement.notification.type;
 
 public enum NotificationType {
     ORDER,

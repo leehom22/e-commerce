@@ -1,8 +1,8 @@
-package com.ecommerce.shopee.sales.notification;
+package com.ecommerce.shopee.engagement.notification;
 
 import java.time.LocalDateTime;
 
-import com.ecommerce.shopee.sales.notification.type.NotificationType;
+import com.ecommerce.shopee.engagement.notification.type.NotificationType;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 
 import jakarta.persistence.Column;

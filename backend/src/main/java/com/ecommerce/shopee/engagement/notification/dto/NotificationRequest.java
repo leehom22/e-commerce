@@ -1,6 +1,6 @@
-package com.ecommerce.shopee.sales.notification.dto;
+package com.ecommerce.shopee.engagement.notification.dto;
 
-import com.ecommerce.shopee.sales.notification.type.NotificationType;
+import com.ecommerce.shopee.engagement.notification.type.NotificationType;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

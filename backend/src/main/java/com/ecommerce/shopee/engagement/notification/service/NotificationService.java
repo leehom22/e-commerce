@@ -1,9 +1,9 @@
-package com.ecommerce.shopee.sales.notification.service;
+package com.ecommerce.shopee.engagement.notification.service;
 
 import java.util.List;
 
-import com.ecommerce.shopee.sales.notification.dto.NotificationRequest;
-import com.ecommerce.shopee.sales.notification.dto.NotificationResponse;
+import com.ecommerce.shopee.engagement.notification.dto.NotificationRequest;
+import com.ecommerce.shopee.engagement.notification.dto.NotificationResponse;
 
 public interface NotificationService {
     NotificationResponse create(NotificationRequest request);

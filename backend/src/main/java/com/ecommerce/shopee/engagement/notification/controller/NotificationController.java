@@ -1,4 +1,4 @@
-package com.ecommerce.shopee.sales.notification.controller;
+package com.ecommerce.shopee.engagement.notification.controller;
 
 import java.util.List;
 
@@ -15,22 +15,24 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.ecommerce.shopee.sales.notification.dto.NotificationRequest;
-import com.ecommerce.shopee.sales.notification.dto.NotificationResponse;
-import com.ecommerce.shopee.sales.notification.service.NotificationService;
+import com.ecommerce.shopee.engagement.notification.dto.NotificationRequest;
+import com.ecommerce.shopee.engagement.notification.dto.NotificationResponse;
+import com.ecommerce.shopee.engagement.notification.service.NotificationService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 
 
 @RestController
 @RequestMapping ("/api/notifications")
-@RequiredArgsConstructor 
 @Tag (name = "Notifications", description = "Customer notification APIs")
 public class NotificationController {
     private final NotificationService service;
+
+    public NotificationController(NotificationService service) {
+        this.service = service;
+    }
 
     @PostMapping 
     @Operation (summary = "Create notification")
