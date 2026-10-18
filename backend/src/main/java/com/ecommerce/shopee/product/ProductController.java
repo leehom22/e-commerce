@@ -20,18 +20,21 @@ import com.ecommerce.shopee.product.service.ProductService;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 
 @RestController 
 @RequestMapping("/api/products")
-@RequiredArgsConstructor 
 @Tag (name = "Product Controller", description = "Handles product-related operations")
 public class ProductController {
     private final ProductService productService;
 
+    public ProductController(ProductService productService) {
+        this.productService = productService;
+    }
+
     @PostMapping
     @Operation(summary = "Create product")
-    public ResponseEntity<ProductResponse> createProduct(@RequestBody CreateProductRequest product) {
+    public ResponseEntity<ProductResponse> createProduct(@Valid @RequestBody CreateProductRequest product) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(productService.createProduct(product));
     }
@@ -52,7 +55,7 @@ public class ProductController {
     @Operation(summary = "Update product")
     public ResponseEntity<ProductResponse> updateProduct(
             @PathVariable Long id,
-            @RequestBody UpdateProductRequest product
+            @Valid @RequestBody UpdateProductRequest product
     ) {
         return ResponseEntity.ok(productService.updateProduct(id, product));
     }

@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ecommerce.shopee.common.exception.ResourceConflictException;
 import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.product.Product;
 import com.ecommerce.shopee.product.ProductRepository;
@@ -15,10 +16,7 @@ import com.ecommerce.shopee.product.variant.dto.ProductVariantResponse;
 import com.ecommerce.shopee.product.variant.dto.UpdateProductVariantRequest;
 import com.ecommerce.shopee.product.variant.mapper.ProductVariantMapper;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class ProductVariantServiceImpl implements ProductVariantService {
 
@@ -28,6 +26,14 @@ public class ProductVariantServiceImpl implements ProductVariantService {
 
     private final ProductVariantMapper variantMapper;
 
+    public ProductVariantServiceImpl(
+            ProductVariantRepository variantRepository,
+            ProductRepository productRepository,
+            ProductVariantMapper variantMapper) {
+        this.variantRepository = variantRepository;
+        this.productRepository = productRepository;
+        this.variantMapper = variantMapper;
+    }
 
     // =========================================================
     // CREATE
@@ -37,6 +43,11 @@ public class ProductVariantServiceImpl implements ProductVariantService {
     public ProductVariantResponse createVariant(
             CreateProductVariantRequest request
     ) {
+        if (variantRepository.existsBySku(request.getSku())) {
+            throw new ResourceConflictException(
+                    "Product variant SKU already exists: " + request.getSku()
+            );
+        }
 
         // Find the product
         Product product = productRepository.findById(
@@ -121,6 +132,12 @@ public class ProductVariantServiceImpl implements ProductVariantService {
                                                 + id
                                 )
                         );
+
+        if (variantRepository.existsBySkuAndIdNot(request.getSku(), id)) {
+            throw new ResourceConflictException(
+                    "Product variant SKU already exists: " + request.getSku()
+            );
+        }
 
         // Find product
         Product product =

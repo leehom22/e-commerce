@@ -9,4 +9,5 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant,L
     List<ProductVariant> findByProduct_Id(Long productId);
     Optional<ProductVariant> findBySku(String sku);
     boolean existsBySku(String sku);
+    boolean existsBySkuAndIdNot(String sku, Long id);
 }
