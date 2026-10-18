@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ecommerce.shopee.sales.order.dto.CreateOrderRequest;
@@ -21,17 +22,18 @@ import com.ecommerce.shopee.sales.order.entity.OrderStatus;
 import com.ecommerce.shopee.sales.order.service.OrderService;
 
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 
 @RestController 
 @RequestMapping("/api/orders")
-@RequiredArgsConstructor 
 @Tag(name = "Orders", description = "APIs for managing orders")
 public class OrderController {
     private final OrderService service;
+
+    public OrderController(OrderService service) {
+        this.service = service;
+    }
 
     @PostMapping 
     @Operation(summary = "Create an order")
@@ -65,9 +67,9 @@ public class OrderController {
     @Operation(summary = "Update order status")
     public OrderResponse updateStatus(
         @PathVariable Long id,
-        @Valid @RequestParam UpdateOrderStatusRequest status
+        @RequestParam OrderStatus status
     ) {
-        return service.updateStatus(id, status);
+        return service.updateStatus(id, new UpdateOrderStatusRequest(status));
     }
 
     @DeleteMapping("/{id}")

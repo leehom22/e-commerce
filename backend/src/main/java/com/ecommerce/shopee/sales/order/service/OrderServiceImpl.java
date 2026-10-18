@@ -17,14 +17,13 @@ import com.ecommerce.shopee.sales.order.mapper.OrderMapper;
 import com.ecommerce.shopee.sales.order.repository.OrderRepository;
 import com.ecommerce.shopee.sales.orderItem.entity.OrderItem;
 import com.ecommerce.shopee.sales.orderItem.mapper.OrderItemMapper;
+import com.ecommerce.shopee.product.variant.ProductVariantRepository;
 import com.ecommerce.shopee.user.address.AddressRepository;
 import com.ecommerce.shopee.user.userAccount.UserAccountRepository;
 
-import jakarta.persistence.EntityNotFoundException;
-import lombok.RequiredArgsConstructor;
+import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 
 @Service 
-@RequiredArgsConstructor 
 @Transactional 
 public class OrderServiceImpl implements OrderService {
     
@@ -34,6 +33,24 @@ public class OrderServiceImpl implements OrderService {
     private final CouponRepository couponRepository;
     private final OrderMapper orderMapper;
     private final OrderItemMapper orderItemMapper;
+    private final ProductVariantRepository productVariantRepository;
+
+    public OrderServiceImpl(
+            OrderRepository orderRepository,
+            AddressRepository addressRepository,
+            UserAccountRepository userAccountRepository,
+            CouponRepository couponRepository,
+            OrderMapper orderMapper,
+            OrderItemMapper orderItemMapper,
+            ProductVariantRepository productVariantRepository) {
+        this.orderRepository = orderRepository;
+        this.addressRepository = addressRepository;
+        this.userAccountRepository = userAccountRepository;
+        this.couponRepository = couponRepository;
+        this.orderMapper = orderMapper;
+        this.orderItemMapper = orderItemMapper;
+        this.productVariantRepository = productVariantRepository;
+    }
 
     @Override 
     public OrderResponse create(CreateOrderRequest request) {
@@ -44,6 +61,11 @@ public class OrderServiceImpl implements OrderService {
             itemRequest -> {
                 OrderItem item = orderItemMapper.toEntity(itemRequest);
                 item.setOrder(order);
+                item.setVariant(productVariantRepository.findById(itemRequest.getVariantId())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                        "Product variant not found: " + itemRequest.getVariantId()
+                    ))
+                );
                 item.setTotalPrice(
                     item.getPrice()
                         .multiply(BigDecimal.valueOf(item.getQuantity()))
@@ -63,9 +85,9 @@ public class OrderServiceImpl implements OrderService {
                 .add(order.getTax())
         );
         // Set Address, User, Coupon
-        order.setAddress(addressRepository.findById(request.addressId()).orElseThrow(() -> new RuntimeException("Address not found")));
-        order.setUser(userAccountRepository.findById(request.userId()).orElseThrow(() -> new RuntimeException("User not found")));
-        order.setCoupon(couponRepository.findById(request.couponId()).orElseThrow(() -> new RuntimeException("Coupon not found")));
+        order.setAddress(addressRepository.findById(request.addressId()).orElseThrow(() -> new ResourceNotFoundException("Address not found")));
+        order.setUser(userAccountRepository.findById(request.userId()).orElseThrow(() -> new ResourceNotFoundException("User not found")));
+        order.setCoupon(couponRepository.findById(request.couponId()).orElseThrow(() -> new ResourceNotFoundException("Coupon not found")));
         
         return orderMapper.toResponse(orderRepository.save(order));
     }
@@ -74,7 +96,7 @@ public class OrderServiceImpl implements OrderService {
     @Transactional(readOnly = true)
     public OrderResponse getById(Long id) {
         return orderMapper.toResponse(orderRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + id)));
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + id)));
     }
 
     @Override
@@ -98,7 +120,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public OrderResponse updateStatus(Long id, UpdateOrderStatusRequest request) {
         Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + id));
         order.setStatus(request.status());
         return orderMapper.toResponse(orderRepository.save(order));
     }
@@ -106,7 +128,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public void delete(Long id) {
         if (!orderRepository.existsById(id)) {
-            throw new EntityNotFoundException("Order not found: " + id);
+            throw new ResourceNotFoundException("Order not found: " + id);
         }
         orderRepository.deleteById(id);
     }

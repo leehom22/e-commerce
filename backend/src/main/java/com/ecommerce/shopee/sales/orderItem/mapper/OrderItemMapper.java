@@ -16,7 +16,7 @@ public interface OrderItemMapper {
     @Mapping(target = "totalPrice", ignore = true)
     OrderItem toEntity(OrderItemRequest request);
 
-    @Mapping(target = "variantId", ignore = true)
+    @Mapping(target = "variantId", source = "variant.id")
     OrderItemResponse toResponse(OrderItem entity);
     
 }

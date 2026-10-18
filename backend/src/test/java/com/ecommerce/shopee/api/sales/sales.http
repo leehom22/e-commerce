@@ -1,0 +1,214 @@
+@baseUrl = http://localhost:8080
+@token = eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc5MjMxMjgwOCwiZXhwIjoxNzkyMzEzNzA4fQ.FNULG6zl7Tqam-FDGQjpuCMI46LVyXVUu9RxmgcUMscdwcKye9j5miUgC3aawjA7 
+@notificationId = 4
+@orderId = 11
+@paymentId = 1
+@shipmentId = 1
+@userId = 2
+@couponId = 2
+
+### Login
+POST {{baseUrl}}/api/public/auth/login
+Content-Type: application/json
+
+{
+    "email": "james@gmail.com",
+    "password": "123456"
+}
+
+##################################################
+# COUPONS
+##################################################
+
+### Create Coupon
+POST {{baseUrl}}/api/coupons
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "code": "SUMMER10",
+    "discountType": "PERCENTAGE",
+    "discountValue": 10.0,
+    "minOrderAmount": 50.00,
+    "startDate": "2024-06-01",
+    "endDate": "2024-08-31",
+    "usageLimit": 100,
+    "status": "ACTIVE"
+}
+
+### Get All Coupons
+GET {{baseUrl}}/api/coupons
+Authorization: Bearer {{token}}
+
+### Get Coupon By ID
+GET {{baseUrl}}/api/coupons/{{couponId}}
+Authorization: Bearer {{token}}
+
+### Get Coupon By Code
+GET {{baseUrl}}/api/coupons/code/SUMMER8
+Authorization: Bearer {{token}}
+
+### Update Coupon
+PUT {{baseUrl}}/api/coupons/{{couponId}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "code": "SUMMER88",
+    "discountType": "PERCENTAGE",
+    "discountValue": 15.0,
+    "minOrderAmount": 50.00,
+    "startDate": "2024-06-01",
+    "endDate": "2024-08-31",
+    "usageLimit": 150,
+    "status": "ACTIVE"
+}
+
+### Delete Coupon
+DELETE {{baseUrl}}/api/coupons/{{couponId}}
+Authorization: Bearer {{token}}
+
+
+##################################################
+# NOTIFICATIONS
+##################################################
+
+### Create Notification
+POST {{baseUrl}}/api/notifications
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "userId": {{userId}},
+    "title": "Order Shipped",
+    "message": "Your order has been shipped.",
+    "type": "ORDER"
+}
+
+### Get Notification By ID
+GET {{baseUrl}}/api/notifications/{{notificationId}}
+Authorization: Bearer {{token}}
+
+### Get Notifications By User
+GET {{baseUrl}}/api/notifications/user/{{userId}}
+Authorization: Bearer {{token}}
+
+### Delete Notification
+DELETE {{baseUrl}}/api/notifications/{{notificationId}}
+Authorization: Bearer {{token}}
+
+
+##################################################
+# ORDERS
+##################################################
+
+### Create Order
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "userId": {{userId}},
+    "addressId": 1,
+    "couponId": {{couponId}},
+    "shippingFee": 5.00,
+    "tax": 2.50,
+    "items": [
+        {
+            "variantId": 2,
+            "price": 20.00,
+            "quantity": 2,
+            "discount": 0.00
+        }
+    ]
+}
+
+### Get Order By ID
+GET {{baseUrl}}/api/orders/{{orderId}}
+Authorization: Bearer {{token}}
+
+### Get Orders By User
+GET {{baseUrl}}/api/orders/user/{{userId}}
+Authorization: Bearer {{token}}
+
+### Get All Orders
+GET {{baseUrl}}/api/orders
+Authorization: Bearer {{token}}
+
+### Get Orders By Status
+GET {{baseUrl}}/api/orders?status=PENDING
+Authorization: Bearer {{token}}
+
+### Update Order Status
+PATCH {{baseUrl}}/api/orders/{{orderId}}/status?status=PROCESSING
+Authorization: Bearer {{token}}
+
+### Delete Order
+DELETE {{baseUrl}}/api/orders/{{orderId}}
+Authorization: Bearer {{token}}
+
+
+##################################################
+# PAYMENTS
+##################################################
+
+### Create Payment
+POST {{baseUrl}}/api/payments
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "orderId": {{orderId}},
+    "method": "CARD",
+    "transactionId": "TXN-123456789",
+    "amount": 47.50
+}
+
+### Get Payment By ID
+GET {{baseUrl}}/api/payments/{{paymentId}}
+Authorization: Bearer {{token}}
+
+### Get Payments By Order
+GET {{baseUrl}}/api/payments/order/{{orderId}}
+Authorization: Bearer {{token}}
+
+### Update Payment Status
+PATCH {{baseUrl}}/api/payments/{{paymentId}}/status
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "status": "PAID"
+}
+
+##################################################
+# SHIPMENTS
+##################################################
+
+### Create Shipment
+POST {{baseUrl}}/api/shipments
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "orderId": {{orderId}},
+    "carrier": "FedEx",
+    "trackingNumber": "TRK-987654321"
+}
+
+### Get Shipment By ID
+GET {{baseUrl}}/api/shipments/{{shipmentId}}
+Authorization: Bearer {{token}}
+
+### Get Shipments By Order
+GET {{baseUrl}}/api/shipments/order/{{orderId}}
+Authorization: Bearer {{token}}
+
+### Update Shipment Status
+PATCH {{baseUrl}}/api/shipments/{{shipmentId}}/status
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "status": "SHIPPED"
+}
