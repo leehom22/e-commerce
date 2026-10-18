@@ -18,9 +18,7 @@ PUT {{baseUrl}}/api/products/999999
 Content-Type: application/json
 
 {
-    "category": {
-        "categoryId": {{categoryId}}
-    },
+    "categoryId": {{categoryId}},
     "sellerId": 1,
     "name": "Non Existing Product",
     "description": "Test product",
@@ -38,9 +36,7 @@ POST {{baseUrl}}/api/products
 Content-Type: application/json
 
 {
-    "category": {
-        "categoryId": {{categoryId}}
-    },
+    "categoryId": {{categoryId}},
     "sellerId": 1,
     "description": "Product without name",
     "brand": "Test Brand",
@@ -53,9 +49,7 @@ POST {{baseUrl}}/api/products
 Content-Type: application/json
 
 {
-    "category": {
-        "categoryId": {{categoryId}}
-    },
+    "categoryId": {{categoryId}},
     "sellerId": 1,
     "name": "",
     "description": "Product with empty name",

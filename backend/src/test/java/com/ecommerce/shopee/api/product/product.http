@@ -1,10 +1,11 @@
 @baseUrl = http://localhost:8080
-@productId = 10
-@variantId = 20
-@imageId = 10
-@inventoryId = 10
-@categoryId = 10
-@token = eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc5MDAwOTI0NSwiZXhwIjoxNzkwMDEwMTQ1fQ.OhzeD0v6ivWoP2GZl_6kMfmOEItXMiVCyI5j2PRDf6NE8VlD5rccRx2gYQzQ6nIN
+@productId = 5
+@variantId = 2
+@variantSku = {{$guid}}
+@imageId = 2
+@inventoryId = 3
+@categoryId = 5
+@token = eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc5MjMxMTE2NiwiZXhwIjoxNzkyMzEyMDY2fQ.KIG6E3YMLJQ5nfQqm8petcCJPCavLnw7SSUlUCssh_FWuxQVBL8S90VGTByZpxXG
 
 ### Login
 POST http://localhost:8080/api/public/auth/login
@@ -115,7 +116,7 @@ Authorization: Bearer {{token}}
 
 {
     "productId": {{productId}},
-    "sku": "KB-BLK-RGB-001",
+    "sku": "KB-BLK-RGB-{{variantSku}}",
     "price": 299.90,
     "color": "Black",
     "size": "Full Size",
@@ -143,7 +144,7 @@ Authorization: Bearer {{token}}
 
 {
     "productId": {{productId}},
-    "sku": "KB-BLK-RGB-001",
+    "sku": "KB-BLK-RGB-{{variantSku}}",
     "price": 329.90,
     "color": "Black",
     "size": "Full Size",
