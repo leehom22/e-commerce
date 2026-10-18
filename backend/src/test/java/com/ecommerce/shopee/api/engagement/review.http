@@ -1,0 +1,56 @@
+@baseUrl = http://localhost:8080
+@token = ******
+@userId = 2
+@productId = 5
+@reviewId = 1
+
+### Login
+POST {{baseUrl}}/api/public/auth/login
+Content-Type: application/json
+
+{
+    "email": "james@gmail.com",
+    "password": "123456"
+}
+
+### Create Review
+POST {{baseUrl}}/api/reviews
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "userId": {{userId}},
+    "productId": {{productId}},
+    "rating": 5,
+    "comment": "Great product."
+}
+
+### Get All Reviews
+GET {{baseUrl}}/api/reviews
+Authorization: Bearer {{token}}
+
+### Get Review By ID
+GET {{baseUrl}}/api/reviews/{{reviewId}}
+Authorization: Bearer {{token}}
+
+### Get Reviews By Product
+GET {{baseUrl}}/api/reviews/product/{{productId}}
+Authorization: Bearer {{token}}
+
+### Get Reviews By User
+GET {{baseUrl}}/api/reviews/user/{{userId}}
+Authorization: Bearer {{token}}
+
+### Update Review
+PUT {{baseUrl}}/api/reviews/{{reviewId}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "rating": 4,
+    "comment": "Good product after using it for a while."
+}
+
+### Delete Review
+DELETE {{baseUrl}}/api/reviews/{{reviewId}}
+Authorization: Bearer {{token}}
