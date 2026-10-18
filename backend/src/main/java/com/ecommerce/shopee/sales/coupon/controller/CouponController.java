@@ -7,7 +7,6 @@ import com.ecommerce.shopee.sales.coupon.service.CouponService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
@@ -15,10 +14,13 @@ import java.util.List;
 
 @RestController 
 @RequestMapping ("/api/coupons")
-@RequiredArgsConstructor 
 @Tag (name = "Coupons", description = "Coupon management APIs")
 public class CouponController {
     private final CouponService service;
+
+    public CouponController(CouponService service) {
+        this.service = service;
+    }
 
     @PostMapping 
     @Operation (summary = "Create coupon")

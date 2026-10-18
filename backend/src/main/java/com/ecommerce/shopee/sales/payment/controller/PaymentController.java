@@ -3,7 +3,6 @@ package com.ecommerce.shopee.sales.payment.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,10 +15,13 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/payments")
-@RequiredArgsConstructor 
 @Tag(name = "Payments", description = "Payment management APIs")
 public class PaymentController {
     private final PaymentService service;
+
+    public PaymentController(PaymentService service) {
+        this.service = service;
+    }
 
     @PostMapping
     @Operation(summary = "Create payment")

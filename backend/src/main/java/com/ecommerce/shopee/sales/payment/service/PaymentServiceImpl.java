@@ -1,7 +1,6 @@
 package com.ecommerce.shopee.sales.payment.service;
 
-import jakarta.persistence.EntityNotFoundException;
-import lombok.RequiredArgsConstructor;
+import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,16 +18,24 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor 
 @Transactional
 public class PaymentServiceImpl implements PaymentService {
     private final PaymentRepository repository;
     private final OrderRepository orderRepository;
     private final PaymentMapper mapper;
 
+    public PaymentServiceImpl(
+            PaymentRepository repository,
+            OrderRepository orderRepository,
+            PaymentMapper mapper) {
+        this.repository = repository;
+        this.orderRepository = orderRepository;
+        this.mapper = mapper;
+    }
+
     public PaymentResponse create(PaymentRequest request) {
         Order order = orderRepository.findById(request.orderId())
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + request.orderId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + request.orderId()));
         Payment payment = mapper.toEntity(request);
         payment.setOrder(order);
         return mapper.toResponse(repository.save(payment));
@@ -37,7 +44,7 @@ public class PaymentServiceImpl implements PaymentService {
     @Transactional(readOnly = true)
     public PaymentResponse getById(Long id) {
         return mapper.toResponse(repository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Payment not found: " + id)));
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found: " + id)));
     }
 
     @Transactional(readOnly = true)
@@ -47,7 +54,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     public PaymentResponse updateStatus(Long id, PaymentStatusRequest request) {
         Payment payment = repository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Payment not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found: " + id));
         payment.setStatus(request.status());
         if (request.status() == PaymentStatus.PAID) payment.setPaidAt(LocalDateTime.now());
         return mapper.toResponse(repository.save(payment));

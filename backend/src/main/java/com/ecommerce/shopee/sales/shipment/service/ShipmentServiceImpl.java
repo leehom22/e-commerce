@@ -16,20 +16,27 @@ import com.ecommerce.shopee.sales.shipment.dto.ShipmentStatusRequest;
 import com.ecommerce.shopee.sales.shipment.mapper.ShipmentMapper;
 import com.ecommerce.shopee.sales.shipment.repository.ShipmentRepository;
 
-import jakarta.persistence.EntityNotFoundException;
-import lombok.RequiredArgsConstructor;
+import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 
 @Service 
-@RequiredArgsConstructor 
 @Transactional 
 public class ShipmentServiceImpl implements ShipmentService{
     private final ShipmentRepository repository;
     private final OrderRepository orderRepository;
     private final ShipmentMapper mapper;
 
+    public ShipmentServiceImpl(
+            ShipmentRepository repository,
+            OrderRepository orderRepository,
+            ShipmentMapper mapper) {
+        this.repository = repository;
+        this.orderRepository = orderRepository;
+        this.mapper = mapper;
+    }
+
     public ShipmentResponse create(ShipmentRequest request) {
         Order order = orderRepository.findById(request.orderId())
-                .orElseThrow(() -> new EntityNotFoundException("Order not found: " + request.orderId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + request.orderId()));
         repository.findByTrackingNumber(request.trackingNumber()).ifPresent(s -> {
             throw new IllegalArgumentException("Tracking number already exists");
         });
@@ -41,7 +48,7 @@ public class ShipmentServiceImpl implements ShipmentService{
     @Transactional(readOnly = true)
     public ShipmentResponse getById(Long id) {
         return mapper.toResponse(repository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Shipment not found: " + id)));
+                .orElseThrow(() -> new ResourceNotFoundException("Shipment not found: " + id)));
     }
 
     @Transactional(readOnly = true)
@@ -51,7 +58,7 @@ public class ShipmentServiceImpl implements ShipmentService{
 
     public ShipmentResponse updateStatus(Long id, ShipmentStatusRequest request) {
         Shipment shipment = repository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Shipment not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Shipment not found: " + id));
         shipment.setStatus(request.status());
         if (request.status() == ShipmentStatus.SHIPPED && shipment.getShippedAt() == null)
             shipment.setShippedAt(LocalDateTime.now());

@@ -7,17 +7,19 @@ import com.ecommerce.shopee.sales.shipment.service.ShipmentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/shipments")
-@RequiredArgsConstructor
 @Tag(name = "Shipments", description = "Shipment management APIs")
 public class ShipmentController {
     private final ShipmentService service;
+
+    public ShipmentController(ShipmentService service) {
+        this.service = service;
+    }
 
     @PostMapping
     @Operation(summary = "Create shipment")
