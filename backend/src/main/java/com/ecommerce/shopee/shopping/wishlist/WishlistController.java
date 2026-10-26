@@ -22,6 +22,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
 import jakarta.validation.Valid;
 
 @RestController
@@ -58,11 +60,28 @@ public class WishlistController {
         )
     })
     public ResponseEntity<WishlistResponse> addToWishlist(
-            @Valid @RequestBody CreateWishlistRequest request) {
+            @Valid @RequestBody CreateWishlistRequest request,
+            @AuthenticationPrincipal UserAccount currentUser) {
+
+        if (request.getUserId() == null) {
+            request.setUserId(currentUser.getId());
+        }
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(wishlistService.addToWishlist(request));
+    }
+
+    @GetMapping("/me")
+    @Operation(
+        summary = "Get current user's wishlist",
+        description = "Retrieves all wishlist items for the authenticated user"
+    )
+    public ResponseEntity<List<WishlistResponse>> getMyWishlist(
+            @AuthenticationPrincipal UserAccount currentUser) {
+        return ResponseEntity.ok(
+                wishlistService.getWishlistByUserId(currentUser.getId())
+        );
     }
 
     @GetMapping("/user/{userId}")
@@ -98,7 +117,8 @@ public class WishlistController {
         )
     })
     public ResponseEntity<Void> removeFromWishlist(
-            @PathVariable Long wishlistId) {
+            @PathVariable Long wishlistId,
+            @AuthenticationPrincipal UserAccount currentUser) {
 
         wishlistService.removeFromWishlist(wishlistId);
 

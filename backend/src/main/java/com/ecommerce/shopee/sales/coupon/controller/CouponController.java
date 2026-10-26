@@ -9,8 +9,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
 import java.util.List;
-
 
 @RestController 
 @RequestMapping ("/api/coupons")
@@ -24,7 +25,9 @@ public class CouponController {
 
     @PostMapping 
     @Operation (summary = "Create coupon")
-    public ResponseEntity<CouponResponse> create(@Valid @RequestBody CouponRequest request) {
+    public ResponseEntity<CouponResponse> create(
+            @Valid @RequestBody CouponRequest request,
+            @AuthenticationPrincipal UserAccount currentUser) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
     }
 
@@ -38,11 +41,16 @@ public class CouponController {
     public CouponResponse getByCode(@PathVariable String code) { return service.getByCode(code); }
 
     @PutMapping("/{id}")
-    public CouponResponse update(@PathVariable Long id, @Valid @RequestBody CouponRequest request) {
+    public CouponResponse update(
+            @PathVariable Long id,
+            @Valid @RequestBody CouponRequest request,
+            @AuthenticationPrincipal UserAccount currentUser) {
         return service.update(id, request);
     }
 
     @DeleteMapping ("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) { service.delete(id); }
+    public void delete(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserAccount currentUser) { service.delete(id); }
 }

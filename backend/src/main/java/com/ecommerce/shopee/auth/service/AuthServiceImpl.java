@@ -144,7 +144,7 @@ public class AuthServiceImpl implements AuthService {
                 .findByUserAccountId(
                         userAccount.getId())
                 .stream()
-                .map(userRole -> userRole.getRole().getName())
+                .map(userRole -> userRole.getRole().getName().name())
                 .toList();
 
         // Build response
@@ -211,7 +211,7 @@ public class AuthServiceImpl implements AuthService {
     ) {
         List<String> roles = userRoleRepository.findByUserAccountId(userAccount.getId())
                                 .stream()
-                                .map(userRole -> userRole.getRole().getName()).toList();
+                                .map(userRole -> userRole.getRole().getName().name()).toList();
 
         LoginResponse response = new LoginResponse();
 

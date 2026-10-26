@@ -24,6 +24,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
 import jakarta.validation.Valid;
 
 @RestController
@@ -102,8 +104,8 @@ public class CategoryController {
     })
     @PostMapping("/categories")
     public ResponseEntity<CategoryResponse> createCategory(
-
-        @Valid @RequestBody CreateCategoryRequest request
+        @Valid @RequestBody CreateCategoryRequest request,
+        @AuthenticationPrincipal UserAccount currentUser
     ) {
 
         CategoryResponse response =
@@ -142,7 +144,8 @@ public class CategoryController {
         )
         @PathVariable Long categoryId,
 
-        @Valid @RequestBody UpdateCategoryRequest request
+        @Valid @RequestBody UpdateCategoryRequest request,
+        @AuthenticationPrincipal UserAccount currentUser
     ) {
 
         return ResponseEntity.ok(
@@ -175,7 +178,8 @@ public class CategoryController {
             example = "1",
             required = true
         )
-        @PathVariable Long categoryId
+        @PathVariable Long categoryId,
+        @AuthenticationPrincipal UserAccount currentUser
     ) {
 
         categoryService.deleteCategory(categoryId);

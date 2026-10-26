@@ -24,6 +24,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
 import jakarta.validation.Valid;
 
 @RestController
@@ -67,7 +69,10 @@ public class ProductImageController {
 
             @Valid
             @RequestBody
-            CreateProductImageRequest request
+            CreateProductImageRequest request,
+
+            @AuthenticationPrincipal
+            UserAccount currentUser
 
     ) {
 
@@ -170,7 +175,10 @@ public class ProductImageController {
 
             @Valid
             @RequestBody
-            UpdateProductImageRequest request
+            UpdateProductImageRequest request,
+
+            @AuthenticationPrincipal
+            UserAccount currentUser
 
     ) {
 
@@ -209,7 +217,10 @@ public class ProductImageController {
                     example = "1",
                     required = true
             )
-            @PathVariable Long id
+            @PathVariable Long id,
+
+            @AuthenticationPrincipal
+            UserAccount currentUser
 
     ) {
 

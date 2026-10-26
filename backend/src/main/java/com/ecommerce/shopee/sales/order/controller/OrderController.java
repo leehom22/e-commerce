@@ -23,6 +23,8 @@ import com.ecommerce.shopee.sales.order.service.OrderService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
 import jakarta.validation.Valid;
 
 @RestController 
@@ -37,10 +39,22 @@ public class OrderController {
 
     @PostMapping 
     @Operation(summary = "Create an order")
-    public ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest request) {
+    public ResponseEntity<OrderResponse> create(
+            @Valid @RequestBody CreateOrderRequest request,
+            @AuthenticationPrincipal UserAccount currentUser) {
+        CreateOrderRequest orderRequest = request.userId() == null || !request.userId().equals(currentUser.getId())
+                ? new CreateOrderRequest(currentUser.getId(), request.addressId(), request.couponId(), request.shippingFee(), request.tax(), request.items())
+                : request;
         return ResponseEntity.
             status(HttpStatus.CREATED).
-            body(service.create(request));
+            body(service.create(orderRequest));
+    }
+
+    @GetMapping("/me")
+    @Operation(summary = "Get current user's orders")
+    public List<OrderResponse> getMyOrders(
+            @AuthenticationPrincipal UserAccount currentUser) {
+        return service.getByUser(currentUser.getId());
     }
 
     @GetMapping("/{id}")
@@ -67,7 +81,8 @@ public class OrderController {
     @Operation(summary = "Update order status")
     public OrderResponse updateStatus(
         @PathVariable Long id,
-        @RequestParam OrderStatus status
+        @RequestParam OrderStatus status,
+        @AuthenticationPrincipal UserAccount currentUser
     ) {
         return service.updateStatus(id, new UpdateOrderStatusRequest(status));
     }
@@ -75,7 +90,10 @@ public class OrderController {
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete an order")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public void delete(
+        @PathVariable Long id,
+        @AuthenticationPrincipal UserAccount currentUser
+    ) {
         service.delete(id);
     }
 }

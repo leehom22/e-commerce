@@ -11,6 +11,8 @@ import com.ecommerce.shopee.sales.payment.dto.PaymentResponse;
 import com.ecommerce.shopee.sales.payment.dto.PaymentStatusRequest;
 import com.ecommerce.shopee.sales.payment.service.PaymentService;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
 import java.util.List;
 
 @RestController
@@ -25,7 +27,9 @@ public class PaymentController {
 
     @PostMapping
     @Operation(summary = "Create payment")
-    public ResponseEntity<PaymentResponse> create(@Valid @RequestBody PaymentRequest request) {
+    public ResponseEntity<PaymentResponse> create(
+            @Valid @RequestBody PaymentRequest request,
+            @AuthenticationPrincipal UserAccount currentUser) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
     }
 
@@ -36,7 +40,10 @@ public class PaymentController {
     public List<PaymentResponse> getByOrder(@PathVariable Long orderId) { return service.getByOrder(orderId); }
 
     @PatchMapping("/{id}/status")
-    public PaymentResponse updateStatus(@PathVariable Long id, @Valid @RequestBody PaymentStatusRequest request) {
+    public PaymentResponse updateStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody PaymentStatusRequest request,
+            @AuthenticationPrincipal UserAccount currentUser) {
         return service.updateStatus(id, request);
     }
 }

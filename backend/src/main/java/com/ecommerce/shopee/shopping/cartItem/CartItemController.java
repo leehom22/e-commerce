@@ -16,9 +16,11 @@ import com.ecommerce.shopee.shopping.cartItem.dto.CreateCartItemRequest;
 import com.ecommerce.shopee.shopping.cartItem.dto.UpdateCartItemRequest;
 import com.ecommerce.shopee.shopping.cartItem.service.CartItemService;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.RequestBody;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -60,7 +62,8 @@ public class CartItemController {
             )
             @PathVariable Long cartId,
 
-            @Valid @RequestBody CreateCartItemRequest request) {
+            @Valid @RequestBody CreateCartItemRequest request,
+            @AuthenticationPrincipal UserAccount currentUser) {
 
         return ResponseEntity.ok(
                 cartItemService.addItem(cartId, request)
@@ -100,7 +103,8 @@ public class CartItemController {
     )
     public ResponseEntity<CartItemResponse> updateCartItem(
             @PathVariable Long id,
-            @Valid @RequestBody UpdateCartItemRequest request) {
+            @Valid @RequestBody UpdateCartItemRequest request,
+            @AuthenticationPrincipal UserAccount currentUser) {
 
         return ResponseEntity.ok(
                 cartItemService.updateCartItem(id, request)
@@ -123,7 +127,8 @@ public class CartItemController {
         )
     })
     public ResponseEntity<Void> deleteCartItem(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserAccount currentUser) {
 
         cartItemService.deleteCartItem(id);
 

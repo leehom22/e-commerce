@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ecommerce.shopee.auth.role.type.RoleType;
+import com.ecommerce.shopee.auth.role.userRole.UserRoleRepository;
 import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.product.Product;
 import com.ecommerce.shopee.product.ProductRepository;
@@ -14,6 +16,8 @@ import com.ecommerce.shopee.product.dto.CreateProductRequest;
 import com.ecommerce.shopee.product.dto.ProductResponse;
 import com.ecommerce.shopee.product.dto.UpdateProductRequest;
 import com.ecommerce.shopee.product.mapper.ProductMapper;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
+import com.ecommerce.shopee.user.userAccount.UserAccountRepository;
 
 @Service
 @Transactional
@@ -22,18 +26,31 @@ public class ProductServiceImpl implements ProductService {
     private final ProductMapper productMapper;
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final UserAccountRepository userAccountRepository;
+    private final UserRoleRepository userRoleRepository;
 
     public ProductServiceImpl(
             ProductMapper productMapper,
             ProductRepository productRepository,
-            CategoryRepository categoryRepository) {
+            CategoryRepository categoryRepository,
+            UserAccountRepository userAccountRepository,
+            UserRoleRepository userRoleRepository) {
         this.productMapper = productMapper;
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
+        this.userAccountRepository = userAccountRepository;
+        this.userRoleRepository = userRoleRepository;
     }
 
     @Override
-    public ProductResponse createProduct(CreateProductRequest request) {
+    public ProductResponse createProduct(CreateProductRequest request, Long sellerId) {
+
+        UserAccount seller = userAccountRepository.findById(sellerId)
+        .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + sellerId));
+
+        if (!seller.hasRole(RoleType.SELLER)) {
+        throw new RuntimeException("User is not a seller");
+        }
 
         Product product = productMapper.toEntity(request);
 
@@ -44,6 +61,7 @@ public class ProductServiceImpl implements ProductService {
                         ));
 
         product.setCategory(category);
+        product.setSellerId(sellerId);
 
         Product savedProduct = productRepository.save(product);
 
@@ -75,7 +93,8 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ProductResponse updateProduct(
             Long id,
-            UpdateProductRequest request
+            UpdateProductRequest request,
+            Long currentUserId
     ) {
 
         Product product = productRepository.findById(id)
@@ -83,6 +102,13 @@ public class ProductServiceImpl implements ProductService {
                         new ResourceNotFoundException(
                                 "Product not found with id: " + id
                         ));
+
+        UserAccount user = userAccountRepository.findById(currentUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + currentUserId));
+
+        if (product.getSellerId() != null && !product.getSellerId().equals(currentUserId) && !user.hasRole(RoleType.ADMIN)) {
+            throw new RuntimeException("You do not have permission to modify this product");
+        }
 
         productMapper.updateEntity(request, product);
 
@@ -92,13 +118,20 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public void deleteProduct(Long id) {
+    public void deleteProduct(Long id, Long currentUserId) {
 
         Product product = productRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "Product not found with id: " + id
                         ));
+
+        UserAccount user = userAccountRepository.findById(currentUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + currentUserId));
+
+        if (product.getSellerId() != null && !product.getSellerId().equals(currentUserId) && !user.hasRole(RoleType.ADMIN)) {
+            throw new RuntimeException("You do not have permission to delete this product");
+        }
 
         productRepository.delete(product);
     }

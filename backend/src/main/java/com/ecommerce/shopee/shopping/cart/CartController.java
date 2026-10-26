@@ -2,7 +2,7 @@ package com.ecommerce.shopee.shopping.cart;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -39,13 +39,9 @@ public class CartController {
     @PostMapping 
     @Operation(
         summary = "Create a cart",
-        description = "Create a shopping cart for a user"
+        description = "Create a shopping cart for the current user"
     )
     @ApiResponses({
-        @ApiResponse(
-            responseCode = "201",
-            description = "Cart created successfully"
-        ),
         @ApiResponse(
             responseCode = "201",
             description = "Cart created successfully"
@@ -56,19 +52,25 @@ public class CartController {
         )
     })
     public ResponseEntity<CartResponse> createCart(
-            Authentication authentication) {
+            @AuthenticationPrincipal UserAccount currentUser) {
 
-        UserAccount userAccount =
-            (UserAccount) authentication.getPrincipal();
-
-        String email = userAccount.getEmail();
-
-
-        CartResponse response = cartService.createCart(email);
+        CartResponse response = cartService.createCart(currentUser.getEmail());
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(response);
+    }
+
+    @GetMapping("/me")
+    @Operation(
+        summary = "Get current user's cart",
+        description = "Retrieves the shopping cart of the authenticated user"
+    )
+    public ResponseEntity<CartResponse> getMyCart(
+            @AuthenticationPrincipal UserAccount currentUser) {
+        return ResponseEntity.ok(
+            cartService.getCartByUserId(currentUser.getId())
+        );
     }
 
     @GetMapping("/{cartId}")
@@ -104,7 +106,8 @@ public class CartController {
         )
     })
     public ResponseEntity<Void> deleteCart(
-            @PathVariable Long cartId) {
+            @PathVariable Long cartId,
+            @AuthenticationPrincipal UserAccount currentUser) {
 
         cartService.deleteCart(cartId);
 

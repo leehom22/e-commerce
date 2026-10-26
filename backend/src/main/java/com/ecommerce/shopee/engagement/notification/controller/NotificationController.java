@@ -21,6 +21,8 @@ import com.ecommerce.shopee.engagement.notification.service.NotificationService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
 import jakarta.validation.Valid;
 
 
@@ -37,8 +39,17 @@ public class NotificationController {
     @PostMapping 
     @Operation (summary = "Create notification")
     public ResponseEntity<NotificationResponse> create(
-        @Valid @RequestBody NotificationRequest request) {
+        @Valid @RequestBody NotificationRequest request,
+        @AuthenticationPrincipal UserAccount currentUser) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
+    }
+
+    @GetMapping("/me")
+    @Operation(summary = "Get current user's notifications")
+    public List<NotificationResponse> getMyNotifications(
+            @AuthenticationPrincipal UserAccount currentUser,
+            @RequestParam (defaultValue = "false") boolean unreadOnly) {
+        return service.getByUser(currentUser.getId(), unreadOnly);
     }
 
     @GetMapping ("/{id}")
@@ -58,7 +69,8 @@ public class NotificationController {
     @PatchMapping ("/{id}/read")
     @Operation(summary = "Mark notification as read")
     public NotificationResponse markAsRead(
-        @PathVariable Long id
+        @PathVariable Long id,
+        @AuthenticationPrincipal UserAccount currentUser
     ) { 
         return service.markAsRead(id); 
     }
@@ -66,7 +78,8 @@ public class NotificationController {
     @DeleteMapping ("/{id}")
     @ResponseStatus (HttpStatus.NO_CONTENT)
     public void delete(
-        @PathVariable Long id
+        @PathVariable Long id,
+        @AuthenticationPrincipal UserAccount currentUser
     ) { 
         service.delete(id);
     }

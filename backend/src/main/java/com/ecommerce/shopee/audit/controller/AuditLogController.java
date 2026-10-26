@@ -8,6 +8,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
 import java.util.List;
 
 @RestController
@@ -22,7 +24,9 @@ public class AuditLogController {
 
     @PostMapping
     @Operation(summary = "Create audit log")
-    public ResponseEntity<AuditLogResponse> create(@Valid @RequestBody AuditLogRequest request) {
+    public ResponseEntity<AuditLogResponse> create(
+            @Valid @RequestBody AuditLogRequest request,
+            @AuthenticationPrincipal UserAccount currentUser) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
     }
 

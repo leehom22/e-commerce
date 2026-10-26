@@ -12,6 +12,8 @@ import com.ecommerce.shopee.user.dto.user.UpdateUserProfileRequest;
 import com.ecommerce.shopee.user.dto.user.UserResponse;
 import com.ecommerce.shopee.user.service.UserService;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
@@ -46,11 +48,20 @@ public class UserController {
         return ResponseEntity.ok(users);
     }
 
+    // Get current logged-in user profile
+    @Operation(summary = "Get current user profile", description = "Retrieves the profile of the authenticated user")
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> getCurrentUserProfile(
+            @AuthenticationPrincipal UserAccount currentUser) {
+        return ResponseEntity.ok(userService.getUserById(currentUser.getId()));
+    }
+
     // Create user account + user profile
     @Operation(summary = "Create a new user", description = "Creates a new user account and profile")
     @PostMapping
     public ResponseEntity<String> createUser(
-            @RequestBody CreateUserRequest request) {
+            @RequestBody CreateUserRequest request,
+            @AuthenticationPrincipal UserAccount currentUser) {
         
         userService.createUser(request);
 
@@ -63,7 +74,8 @@ public class UserController {
     @Operation(summary = "Delete a user", description = "Deletes a user account and profile by their ID")
     @DeleteMapping("/{userId}")
     public ResponseEntity<String> deleteUser(
-            @PathVariable Long userId) {
+            @PathVariable Long userId,
+            @AuthenticationPrincipal UserAccount currentUser) {
 
         String status = userService.deleteUser(userId);
 
@@ -75,7 +87,8 @@ public class UserController {
     @PatchMapping("/{userId}/account")
     public ResponseEntity<UserResponse> updateUserAccount(
             @RequestBody UpdateUserAccountRequest request,
-            @PathVariable Long userId) {
+            @PathVariable Long userId,
+            @AuthenticationPrincipal UserAccount currentUser) {
 
         UserResponse updatedUser =
                 userService.updateUserAccount(
@@ -91,7 +104,8 @@ public class UserController {
     @PatchMapping("/{userId}/profile")
     public ResponseEntity<UserResponse> updateUserProfile(
             @RequestBody UpdateUserProfileRequest request,
-            @PathVariable Long userId) {
+            @PathVariable Long userId,
+            @AuthenticationPrincipal UserAccount currentUser) {
 
         UserResponse updatedProfile =
                 userService.updateUserProfile(

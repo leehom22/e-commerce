@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +17,7 @@ import com.ecommerce.shopee.product.dto.CreateProductRequest;
 import com.ecommerce.shopee.product.dto.ProductResponse;
 import com.ecommerce.shopee.product.dto.UpdateProductRequest;
 import com.ecommerce.shopee.product.service.ProductService;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
 
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -34,9 +36,15 @@ public class ProductController {
 
     @PostMapping
     @Operation(summary = "Create product")
-    public ResponseEntity<ProductResponse> createProduct(@Valid @RequestBody CreateProductRequest product) {
+    public ResponseEntity<ProductResponse> createProduct(
+        @Valid @RequestBody CreateProductRequest request,
+        @AuthenticationPrincipal UserAccount currentUser
+    ) {
+
+        Long sellerId = currentUser.getId();
+
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(productService.createProduct(product));
+                .body(productService.createProduct(request,sellerId));
     }
     
     @GetMapping
@@ -55,16 +63,28 @@ public class ProductController {
     @Operation(summary = "Update product")
     public ResponseEntity<ProductResponse> updateProduct(
             @PathVariable Long id,
-            @Valid @RequestBody UpdateProductRequest product
+            @Valid @RequestBody UpdateProductRequest product,
+            @AuthenticationPrincipal UserAccount currentUser
     ) {
-        return ResponseEntity.ok(productService.updateProduct(id, product));
+        return ResponseEntity.ok(productService.updateProduct(id, product, currentUser.getId()));
     }
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete product by id")
-    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
-        productService.deleteProduct(id);
+    public ResponseEntity<Void> deleteProduct(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserAccount currentUser
+    ) {
+        productService.deleteProduct(id, currentUser.getId());
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/my-products")
+    @Operation(summary = "Get current seller's products")
+    public ResponseEntity<List<ProductResponse>> getMyProducts(
+            @AuthenticationPrincipal UserAccount currentUser
+    ) {
+        return ResponseEntity.ok(productService.getProductsBySeller(currentUser.getId()));
     }
 
     @GetMapping("/category/{categoryId}")

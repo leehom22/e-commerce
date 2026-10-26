@@ -21,6 +21,8 @@ import com.ecommerce.shopee.engagement.review.service.ReviewService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
 import jakarta.validation.Valid;
 
 @RestController
@@ -36,8 +38,20 @@ public class ReviewController {
 
     @PostMapping
     @Operation(summary = "Create a review")
-    public ResponseEntity<ReviewResponse> create(@Valid @RequestBody CreateReviewRequest request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(reviewService.create(request));
+    public ResponseEntity<ReviewResponse> create(
+            @Valid @RequestBody CreateReviewRequest request,
+            @AuthenticationPrincipal UserAccount currentUser) {
+        CreateReviewRequest reviewRequest = request.userId() == null || !request.userId().equals(currentUser.getId())
+                ? new CreateReviewRequest(currentUser.getId(), request.productId(), request.rating(), request.comment())
+                : request;
+        return ResponseEntity.status(HttpStatus.CREATED).body(reviewService.create(reviewRequest));
+    }
+
+    @GetMapping("/me")
+    @Operation(summary = "Get current user's reviews")
+    public List<ReviewResponse> getMyReviews(
+            @AuthenticationPrincipal UserAccount currentUser) {
+        return reviewService.getByUser(currentUser.getId());
     }
 
     @GetMapping
@@ -68,14 +82,17 @@ public class ReviewController {
     @Operation(summary = "Update a review")
     public ReviewResponse update(
             @PathVariable Long id,
-            @Valid @RequestBody UpdateReviewRequest request) {
+            @Valid @RequestBody UpdateReviewRequest request,
+            @AuthenticationPrincipal UserAccount currentUser) {
         return reviewService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Delete a review")
-    public void delete(@PathVariable Long id) {
+    public void delete(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserAccount currentUser) {
         reviewService.delete(id);
     }
 }

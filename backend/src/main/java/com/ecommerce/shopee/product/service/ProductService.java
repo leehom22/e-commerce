@@ -9,7 +9,7 @@ import com.ecommerce.shopee.product.dto.UpdateProductRequest;
 
 public interface ProductService {
 
-    ProductResponse createProduct(CreateProductRequest product);
+    ProductResponse createProduct(CreateProductRequest product, Long sellerId);
 
     List<ProductResponse> getAllProducts();
 
@@ -21,8 +21,8 @@ public interface ProductService {
 
     List<ProductResponse> getProductsByStatus(String status);
     
-    ProductResponse updateProduct(Long id, UpdateProductRequest product);
+    ProductResponse updateProduct(Long id, UpdateProductRequest product, Long currentUserId);
 
-    void deleteProduct(Long id);
+    void deleteProduct(Long id, Long currentUserId);
 
 }

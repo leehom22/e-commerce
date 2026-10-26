@@ -20,6 +20,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
+
 @Tag(name = "Addresses", description = "Endpoints for managing user addresses")
 @RestController
 @RequestMapping("/api/public/users/{userId}/addresses")
@@ -57,8 +60,10 @@ public class AddressController {
     @PostMapping("/add")
     public ResponseEntity<AddressResponse> addAddress(
             @PathVariable Long userId,
-            @RequestBody UpdateAddressRequest request) {
-        AddressResponse address = addressService.addAddress(userId, request);
+            @RequestBody UpdateAddressRequest request,
+            @AuthenticationPrincipal UserAccount currentUser) {
+        Long targetUserId = currentUser != null ? currentUser.getId() : userId;
+        AddressResponse address = addressService.addAddress(targetUserId, request);
 
         return ResponseEntity.ok(address);
     }
@@ -69,8 +74,10 @@ public class AddressController {
     public ResponseEntity<AddressResponse> updateAddress(
             @PathVariable Long userId,
             @PathVariable Long addressId,
-            @RequestBody UpdateAddressRequest request) {
-        AddressResponse address = addressService.updateAddress(userId, addressId, request);
+            @RequestBody UpdateAddressRequest request,
+            @AuthenticationPrincipal UserAccount currentUser) {
+        Long targetUserId = currentUser != null ? currentUser.getId() : userId;
+        AddressResponse address = addressService.updateAddress(targetUserId, addressId, request);
 
         return ResponseEntity.ok(address);
     }
@@ -80,8 +87,10 @@ public class AddressController {
     @PatchMapping("/{addressId}/default")
     public ResponseEntity<AddressResponse> setDefaultAddress(
             @PathVariable Long userId,
-            @PathVariable Long addressId) {
-        AddressResponse address = addressService.setDefaultAddress(userId, addressId);
+            @PathVariable Long addressId,
+            @AuthenticationPrincipal UserAccount currentUser) {
+        Long targetUserId = currentUser != null ? currentUser.getId() : userId;
+        AddressResponse address = addressService.setDefaultAddress(targetUserId, addressId);
 
         return ResponseEntity.ok(address);
     }
@@ -91,8 +100,10 @@ public class AddressController {
     @DeleteMapping("/{addressId}")
     public ResponseEntity<Void> deleteAddress(
             @PathVariable Long userId,
-            @PathVariable Long addressId) {
-        addressService.deleteAddress(userId, addressId);
+            @PathVariable Long addressId,
+            @AuthenticationPrincipal UserAccount currentUser) {
+        Long targetUserId = currentUser != null ? currentUser.getId() : userId;
+        addressService.deleteAddress(targetUserId, addressId);
 
         return ResponseEntity.noContent().build();
     }
