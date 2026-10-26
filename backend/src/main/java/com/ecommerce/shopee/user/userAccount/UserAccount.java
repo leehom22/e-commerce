@@ -1,10 +1,14 @@
 package com.ecommerce.shopee.user.userAccount;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.ecommerce.shopee.auth.role.type.RoleType;
+import com.ecommerce.shopee.auth.role.userRole.UserRole;
 import com.ecommerce.shopee.user.userProfile.UserProfile;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -12,12 +16,16 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity(name="user_account")
 @Data
@@ -48,4 +56,15 @@ public class UserAccount {
     @OneToOne(mappedBy="userAccount",cascade=CascadeType.ALL,orphanRemoval = true)
     @JsonManagedReference
     private UserProfile userProfile; 
+
+    @OneToMany(mappedBy = "userAccount", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @ToString.Exclude          // Prevents Lombok infinite recursion
+    @EqualsAndHashCode.Exclude // Prevents Lombok infinite recursion
+    private Set<UserRole> userRoles = new HashSet<>();
+    // Convenient helper method
+    public boolean hasRole(RoleType roleType) {
+        return userRoles != null && userRoles.stream()
+                .anyMatch(ur -> ur.getRole().getName() == roleType);
+    }
+
 }
