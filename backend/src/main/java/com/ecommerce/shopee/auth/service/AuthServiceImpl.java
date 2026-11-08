@@ -18,6 +18,7 @@ import com.ecommerce.shopee.auth.refreshToken.RefreshToken;
 import com.ecommerce.shopee.auth.refreshToken.RefreshTokenRepository;
 import com.ecommerce.shopee.auth.role.Role;
 import com.ecommerce.shopee.auth.role.RoleRepository;
+import com.ecommerce.shopee.auth.role.type.RoleType;
 import com.ecommerce.shopee.auth.role.userRole.UserRole;
 import com.ecommerce.shopee.auth.role.userRole.UserRoleRepository;
 import com.ecommerce.shopee.auth.security.JwtService;
@@ -75,10 +76,10 @@ public class AuthServiceImpl implements AuthService {
         // Save account + profile
         userAccountRepository.save(userAccount);
 
-        // Assign defautl USER role
+        // Assign default CUSTOMER role
         Role userRole = roleRepository
-                .findByName("USER")
-                .orElseThrow(() -> new RuntimeException("USER role not found"));
+                .findByName(RoleType.CUSTOMER)
+                .orElseThrow(() -> new RuntimeException("CUSTOMER role not found"));
 
         UserRole userRoleMapping = new UserRole();
 

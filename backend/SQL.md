@@ -1,9 +1,9 @@
-<!-- Initialize data -->
+<!-- The application creates missing roles during startup. These statements are for manual database setup only. -->
 
 ## Insert Roles
 
 INSERT INTO role (name)
-VALUES ('USER');
+VALUES ('CUSTOMER');
 
 INSERT INTO role (name)
 VALUES ('ADMIN');
@@ -28,7 +28,7 @@ VALUES
 
 INSERT INTO role_permission (role_id, permission_id)
 VALUES
-    -- USER
+    -- CUSTOMER
     (1, 1),
     (1, 5),
 
