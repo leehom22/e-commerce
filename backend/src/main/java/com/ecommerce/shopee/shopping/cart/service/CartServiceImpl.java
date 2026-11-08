@@ -3,12 +3,10 @@ package com.ecommerce.shopee.shopping.cart.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.ecommerce.shopee.common.exception.ResourceConflictException;
 import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.shopping.cart.Cart;
 import com.ecommerce.shopee.shopping.cart.CartRepository;
 import com.ecommerce.shopee.shopping.cart.dto.CartResponse;
-import com.ecommerce.shopee.shopping.cart.dto.CreateCartRequest;
 import com.ecommerce.shopee.shopping.cart.mapper.CartMapper;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 import com.ecommerce.shopee.user.userAccount.UserAccountRepository;

@@ -21,6 +21,8 @@ import com.ecommerce.shopee.engagement.notification.service.NotificationService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 import jakarta.validation.Valid;
@@ -38,6 +40,7 @@ public class NotificationController {
 
     @PostMapping 
     @Operation (summary = "Create notification")
+    @PreAuthorize("hasRole('SELLER','ADMIN')")
     public ResponseEntity<NotificationResponse> create(
         @Valid @RequestBody NotificationRequest request,
         @AuthenticationPrincipal UserAccount currentUser) {

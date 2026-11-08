@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 import java.util.List;
@@ -25,6 +26,7 @@ public class CouponController {
 
     @PostMapping 
     @Operation (summary = "Create coupon")
+    @PreAuthorize("hasRole('SELLER')")
     public ResponseEntity<CouponResponse> create(
             @Valid @RequestBody CouponRequest request,
             @AuthenticationPrincipal UserAccount currentUser) {
@@ -41,6 +43,7 @@ public class CouponController {
     public CouponResponse getByCode(@PathVariable String code) { return service.getByCode(code); }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('SELLER')")
     public CouponResponse update(
             @PathVariable Long id,
             @Valid @RequestBody CouponRequest request,
@@ -50,6 +53,7 @@ public class CouponController {
 
     @DeleteMapping ("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('SELLER')")
     public void delete(
             @PathVariable Long id,
             @AuthenticationPrincipal UserAccount currentUser) { service.delete(id); }

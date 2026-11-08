@@ -12,6 +12,7 @@ import com.ecommerce.shopee.user.dto.user.UpdateUserProfileRequest;
 import com.ecommerce.shopee.user.dto.user.UserResponse;
 import com.ecommerce.shopee.user.service.UserService;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 import io.swagger.v3.oas.annotations.Operation;
@@ -31,6 +32,7 @@ public class UserController {
     // Get all users
     @Operation(summary = "Get all users", description = "Retrieves a list of all users")
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<UserResponse>> getAllUsers() {
 
         List<UserResponse> users = userService.getAllUsers();

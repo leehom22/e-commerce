@@ -23,6 +23,8 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 import jakarta.validation.Valid;
@@ -64,6 +66,7 @@ public class InventoryController {
             description = "Product variant not found"
         )
     })
+    @PreAuthorize("hasRole('SELLER')")
     public ResponseEntity<InventoryResponse> createInventory(
         @Valid @RequestBody CreateInventoryRequest request,
         @AuthenticationPrincipal UserAccount currentUser
@@ -191,6 +194,7 @@ public class InventoryController {
             description = "Inventory or product variant not found"
         )
     })
+    @PreAuthorize("hasRole('SELLER')")
     public ResponseEntity<InventoryResponse> updateInventory(
 
         @Parameter(
@@ -231,6 +235,7 @@ public class InventoryController {
             description = "Inventory record not found"
         )
     })
+    @PreAuthorize("hasRole('SELLER')")
     public ResponseEntity<Void> deleteInventory(
 
         @Parameter(

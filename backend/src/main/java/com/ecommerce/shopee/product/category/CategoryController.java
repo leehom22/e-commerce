@@ -24,6 +24,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 import jakarta.validation.Valid;
@@ -103,6 +104,7 @@ public class CategoryController {
         )
     })
     @PostMapping("/categories")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CategoryResponse> createCategory(
         @Valid @RequestBody CreateCategoryRequest request,
         @AuthenticationPrincipal UserAccount currentUser
@@ -135,6 +137,7 @@ public class CategoryController {
         )
     })
     @PutMapping("/categories/{categoryId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CategoryResponse> updateCategory(
 
         @Parameter(
@@ -171,6 +174,7 @@ public class CategoryController {
         )
     })
     @DeleteMapping("/categories/{categoryId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteCategory(
 
         @Parameter(

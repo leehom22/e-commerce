@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,6 +37,7 @@ public class ProductController {
 
     @PostMapping
     @Operation(summary = "Create product")
+    @PreAuthorize("hasRole('SELLER')")
     public ResponseEntity<ProductResponse> createProduct(
         @Valid @RequestBody CreateProductRequest request,
         @AuthenticationPrincipal UserAccount currentUser
@@ -61,6 +63,7 @@ public class ProductController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Update product")
+    @PreAuthorize("hasRole('SELLER','ADMIN')")
     public ResponseEntity<ProductResponse> updateProduct(
             @PathVariable Long id,
             @Valid @RequestBody UpdateProductRequest product,
@@ -71,6 +74,7 @@ public class ProductController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete product by id")
+    @PreAuthorize("hasRole('SELLER','ADMIN')")
     public ResponseEntity<Void> deleteProduct(
             @PathVariable Long id,
             @AuthenticationPrincipal UserAccount currentUser

@@ -61,6 +61,12 @@ public class SecurityConfig {
                                                 .anyRequest().authenticated())
 
                                 .exceptionHandling(exception -> exception
+                                                .accessDeniedHandler((request, response, accessDeniedException) -> {
+                                                        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                                                        response.setContentType("application/json");
+                                                        response.getWriter().write(
+                                                                        "{\"status\":403,\"message\":\"Don't have permission to access this endpoint\"}");
+                                                })
                                                 .authenticationEntryPoint(
                                                                 (request, response, authException) -> {
                                                                         response.setStatus(
@@ -72,7 +78,7 @@ public class SecurityConfig {
                                                                         response.getWriter().write(
                                                                                         """
                                                                                                 {
-                                                                                                        "status": 401,
+                                                                                                "status": 401,
                                                                                                 "message": "Authentication required"
                                                                                                 }
                                                                                                                 """);

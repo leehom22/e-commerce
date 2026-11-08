@@ -24,6 +24,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 import jakarta.validation.Valid;
@@ -65,6 +66,7 @@ public class ProductVariantController {
                     description = "Product not found"
             )
     })
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProductVariantResponse> createVariant(
 
             @Valid
@@ -210,6 +212,7 @@ public class ProductVariantController {
                     description = "Product variant not found"
             )
     })
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteVariant(
 
             @Parameter(
