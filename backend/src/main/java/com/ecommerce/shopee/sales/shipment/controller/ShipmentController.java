@@ -26,7 +26,7 @@ public class ShipmentController {
 
     @PostMapping
     @Operation(summary = "Create shipment")
-    @PreAuthorize("hasRole('SELLER','ADMIN')")
+    @PreAuthorize("hasAnyRole('SELLER','ADMIN')")
     public ResponseEntity<ShipmentResponse> create(
             @Valid @RequestBody ShipmentRequest request,
             @AuthenticationPrincipal UserAccount currentUser) {
@@ -40,7 +40,7 @@ public class ShipmentController {
     public List<ShipmentResponse> getByOrder(@PathVariable Long orderId) { return service.getByOrder(orderId); }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasRole('SELLER','ADMIN')")
+    @PreAuthorize("hasAnyRole('SELLER','ADMIN')")
     public ShipmentResponse updateStatus(
             @PathVariable Long id,
             @Valid @RequestBody ShipmentStatusRequest request,

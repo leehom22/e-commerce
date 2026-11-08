@@ -40,7 +40,7 @@ public class NotificationController {
 
     @PostMapping 
     @Operation (summary = "Create notification")
-    @PreAuthorize("hasRole('SELLER','ADMIN')")
+    @PreAuthorize("hasAnyRole('SELLER','ADMIN')")
     public ResponseEntity<NotificationResponse> create(
         @Valid @RequestBody NotificationRequest request,
         @AuthenticationPrincipal UserAccount currentUser) {

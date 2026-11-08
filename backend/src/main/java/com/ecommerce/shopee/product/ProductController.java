@@ -63,7 +63,7 @@ public class ProductController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Update product")
-    @PreAuthorize("hasRole('SELLER','ADMIN')")
+    @PreAuthorize("hasAnyRole('SELLER','ADMIN')")
     public ResponseEntity<ProductResponse> updateProduct(
             @PathVariable Long id,
             @Valid @RequestBody UpdateProductRequest product,
@@ -74,7 +74,7 @@ public class ProductController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete product by id")
-    @PreAuthorize("hasRole('SELLER','ADMIN')")
+    @PreAuthorize("hasAnyRole('SELLER','ADMIN')")
     public ResponseEntity<Void> deleteProduct(
             @PathVariable Long id,
             @AuthenticationPrincipal UserAccount currentUser
