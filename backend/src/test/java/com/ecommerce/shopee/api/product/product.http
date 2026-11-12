@@ -5,14 +5,14 @@
 @imageId = 2
 @inventoryId = 3
 @categoryId = 5
-@token = eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc5MjMxMTE2NiwiZXhwIjoxNzkyMzEyMDY2fQ.KIG6E3YMLJQ5nfQqm8petcCJPCavLnw7SSUlUCssh_FWuxQVBL8S90VGTByZpxXG
+@token = eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbkBnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc5NDQ0NDQxNSwiZXhwIjoxNzk0NDQ2MjE1fQ.cVMhgZd0UntTLMRjc9AF9Bx8xld02lc27aVS-l9VOt0TNkE_K_1fntkXinXHbbwq
 
 ### Login
 POST http://localhost:8080/api/public/auth/login
 Content-Type: application/json
 
 {
-    "email": "james@gmail.com",
+    "email": "admin@gmail.com",
     "password": "123456"
 }
 

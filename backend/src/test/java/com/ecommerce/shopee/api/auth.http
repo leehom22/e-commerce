@@ -3,10 +3,10 @@ POST http://localhost:8080/api/public/auth/register
 Content-Type: application/json
 
 {
-    "email": "john@gmail.com",
+    "email": "cust@gmail.com",
     "password": "123456",
-    "firstName": "John",
-    "lastName": "Doe",
+    "firstName": "Customer",
+    "lastName": "Mr",
     "phone": "01999887766",
     "dob": "2000-01-01",
     "avatarUrl": null
@@ -17,6 +17,6 @@ POST http://localhost:8080/api/public/auth/login
 Content-Type: application/json
 
 {
-    "email": "john@gmail.com",
+    "email": "admin@gmail.com",
     "password": "123456"
 }

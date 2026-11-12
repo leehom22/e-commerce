@@ -1,0 +1,54 @@
+@baseUrl = http://localhost:8080
+@customerToken = eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqb2huQGdtYWlsLmNvbSIsInVzZXJJZCI6MSwiaWF0IjoxNzk0NDQzNzM5LCJleHAiOjE3OTQ0NDU1Mzl9.QStyjtTR6h3DajzDWkv7eQXr7clQMilqZnvdCCqtA6xwFI82Y4paZgwc23jyVtup
+@adminToken = eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJhZG1pbkBnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc5NDQ0MzgwMywiZXhwIjoxNzk0NDQ1NjAzfQ.vyxBQ6Zl7W2uzczs8QxEhc40Y54__p-Mn2F7vehAbAfB07Js9CirWDeeKxRP6c1D
+@applicationId = 1
+
+### Login as customer (copy accessToken from response into @customerToken)
+POST {{baseUrl}}/api/public/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@gmail.com",
+  "password": "123456"
+}
+
+### Submit seller application (authenticated customer)
+POST {{baseUrl}}/api/seller-applications
+Authorization: Bearer {{customerToken}}
+Content-Type: application/json
+
+{
+  "shopName": "Example Store",
+  "businessContact": "owner@example.com",
+  "description": "Home and kitchen products"
+}
+
+### Get my latest seller application
+GET {{baseUrl}}/api/seller-applications/mine
+Authorization: Bearer {{customerToken}}
+
+### Login as admin (copy accessToken from response into @adminToken)
+POST {{baseUrl}}/api/public/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gmail.com",
+  "password": "123456"
+}
+
+### List pending seller applications (admin only)
+GET {{baseUrl}}/api/seller-applications/pending
+Authorization: Bearer {{adminToken}}
+
+### Approve seller application (admin only)
+POST {{baseUrl}}/api/seller-applications/{{applicationId}}/approve
+Authorization: Bearer {{adminToken}}
+
+### Reject seller application (admin only)
+POST {{baseUrl}}/api/seller-applications/{{applicationId}}/reject
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "reason": "Please provide a valid shop contact detail."
+}

@@ -1,11 +1,14 @@
+@token = eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqb2huQGdtYWlsLmNvbSIsInVzZXJJZCI6MSwiaWF0IjoxNzk0MTEwNTM2LCJleHAiOjE3OTQxMTIzMzZ9.AeZmjmzTSMWSIYbbEcg0l5h9PzvgmSxMhSerwc5DvCjfsYyThFsDPZfwsItRS84O
+
 ### Get all users
 GET http://localhost:8080/api/public/users
 Accept: application/json
-Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc4ODE1OTkxMCwiZXhwIjoxNzg4MTYwODEwfQ.bq1ynsm7PkGn_TxO6iS1k9l3QdlduQVkjGgx6VKPioaWJfNHWHCYV7bamtBCLKop
+Authorization: Bearer {{token}}
 
 ### Create user (Abondone) 
 POST http://localhost:8080/api/public/users
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
     "email": "created@gmail.com",
@@ -28,7 +31,7 @@ Accept: application/json
 ### Update profile
 PATCH http://localhost:8080/api/public/users/2/profile
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJqYW1lc0BnbWFpbC5jb20iLCJ1c2VySWQiOjIsImlhdCI6MTc4ODE1OTkxMCwiZXhwIjoxNzg4MTYwODEwfQ.bq1ynsm7PkGn_TxO6iS1k9l3QdlduQVkjGgx6VKPioaWJfNHWHCYV7bamtBCLKop
+Authorization: Bearer {{token}}
 
 {
     "firstName": "changedName"
