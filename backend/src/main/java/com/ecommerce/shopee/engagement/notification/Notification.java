@@ -27,6 +27,7 @@ import lombok.NoArgsConstructor;
 @Table(name = "notifications", indexes = {
     @Index(name = "idx_notification_user_id", columnList = "user_id"),
     @Index(name = "idx_notification_is_read", columnList = "is_read"),
+    @Index(name = "idx_notification_user_unread", columnList = "user_id, is_read, created_at")
 })
 @Data 
 @NoArgsConstructor 

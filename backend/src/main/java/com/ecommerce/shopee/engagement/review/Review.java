@@ -27,7 +27,9 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(name = "reviews", indexes = {
         @Index(name = "idx_review_user_id", columnList = "user_id"),
-        @Index(name = "idx_review_product_id", columnList = "product_id")
+        @Index(name = "idx_review_product_id", columnList = "product_id"),
+        @Index(name = "idx_review_prod_created", columnList = "product_id, created_at"),
+        @Index(name = "idx_review_user_created", columnList = "user_id, created_at")
 })
 @Data
 @NoArgsConstructor

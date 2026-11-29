@@ -28,7 +28,8 @@ import lombok.NoArgsConstructor;
 @Table(name = "audit_logs", indexes = {
         @Index(name = "idx_audit_user_id", columnList = "user_id"),
         @Index(name = "idx_audit_entity", columnList = "entity"),
-        @Index (name = "idx_audit_created_at", columnList = "created_at")
+        @Index (name = "idx_audit_created_at", columnList = "created_at"),
+        @Index(name = "idx_audit_entity_id", columnList = "entity, entity_id")
 })
 @Data 
 @NoArgsConstructor 

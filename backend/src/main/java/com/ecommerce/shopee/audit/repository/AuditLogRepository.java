@@ -9,4 +9,5 @@ import com.ecommerce.shopee.audit.AuditLog;
 public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
     List<AuditLog> findByUserIdOrderByCreatedAtDesc(Long userId);
     List<AuditLog> findByEntityOrderByCreatedAtDesc(String entity);
+    List<AuditLog> findByEntityAndEntityIdOrderByCreatedAtDesc(String entity, Long entityId);
 }
