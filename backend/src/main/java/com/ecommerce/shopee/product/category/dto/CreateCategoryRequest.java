@@ -16,4 +16,17 @@ public class CreateCategoryRequest {
         example = "Electronics"
     )
     private String categoryName;
+
+    @Schema(
+        description = "Optional parent category ID for nested categories",
+        example = "1"
+    )
+    private Long parentId;
+
+    @Size(max = 120, message = "Slug must not exceed 120 characters")
+    @Schema(
+        description = "URL-friendly unique slug. If omitted, it will be auto-generated from categoryName",
+        example = "electronics"
+    )
+    private String slug;
 }
