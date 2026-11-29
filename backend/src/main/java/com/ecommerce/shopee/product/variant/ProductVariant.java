@@ -45,8 +45,9 @@ public class ProductVariant {
 
     private String size;
 
+    @Column(precision = 10, scale = 3)
     private BigDecimal weight;
 
-    @Column (nullable = false)
+    @Column(nullable = false, length = 30)
     private String status;
 }
