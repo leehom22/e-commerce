@@ -36,6 +36,7 @@ public class UserAccount {
     @GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
     private Long id;
     
+    @Column(nullable = false, unique = true, length = 255)
     private String email;
 
     @Column(name = "password_hash",nullable = false, length = 60)
