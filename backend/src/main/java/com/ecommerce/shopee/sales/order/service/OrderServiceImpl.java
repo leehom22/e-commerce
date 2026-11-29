@@ -1,12 +1,24 @@
 package com.ecommerce.shopee.sales.order.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ecommerce.shopee.common.exception.ResourceConflictException;
+import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
+import com.ecommerce.shopee.product.image.ProductImage;
+import com.ecommerce.shopee.product.image.ProductImageRepository;
+import com.ecommerce.shopee.product.variant.ProductVariant;
+import com.ecommerce.shopee.product.variant.ProductVariantRepository;
+import com.ecommerce.shopee.sales.coupon.entity.Coupon;
+import com.ecommerce.shopee.sales.coupon.entity.CouponRedemption;
+import com.ecommerce.shopee.sales.coupon.entity.CouponStatus;
+import com.ecommerce.shopee.sales.coupon.repository.CouponRedemptionRepository;
 import com.ecommerce.shopee.sales.coupon.repository.CouponRepository;
 import com.ecommerce.shopee.sales.order.dto.CreateOrderRequest;
 import com.ecommerce.shopee.sales.order.dto.OrderResponse;
@@ -17,11 +29,10 @@ import com.ecommerce.shopee.sales.order.mapper.OrderMapper;
 import com.ecommerce.shopee.sales.order.repository.OrderRepository;
 import com.ecommerce.shopee.sales.orderItem.entity.OrderItem;
 import com.ecommerce.shopee.sales.orderItem.mapper.OrderItemMapper;
-import com.ecommerce.shopee.product.variant.ProductVariantRepository;
+import com.ecommerce.shopee.user.address.Address;
 import com.ecommerce.shopee.user.address.AddressRepository;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
 import com.ecommerce.shopee.user.userAccount.UserAccountRepository;
-
-import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 
 @Service 
 @Transactional 
@@ -31,44 +42,84 @@ public class OrderServiceImpl implements OrderService {
     private final AddressRepository addressRepository;
     private final UserAccountRepository userAccountRepository;
     private final CouponRepository couponRepository;
+    private final CouponRedemptionRepository couponRedemptionRepository;
     private final OrderMapper orderMapper;
     private final OrderItemMapper orderItemMapper;
     private final ProductVariantRepository productVariantRepository;
+    private final ProductImageRepository productImageRepository;
 
     public OrderServiceImpl(
             OrderRepository orderRepository,
             AddressRepository addressRepository,
             UserAccountRepository userAccountRepository,
             CouponRepository couponRepository,
+            CouponRedemptionRepository couponRedemptionRepository,
             OrderMapper orderMapper,
             OrderItemMapper orderItemMapper,
-            ProductVariantRepository productVariantRepository) {
+            ProductVariantRepository productVariantRepository,
+            ProductImageRepository productImageRepository) {
         this.orderRepository = orderRepository;
         this.addressRepository = addressRepository;
         this.userAccountRepository = userAccountRepository;
         this.couponRepository = couponRepository;
+        this.couponRedemptionRepository = couponRedemptionRepository;
         this.orderMapper = orderMapper;
         this.orderItemMapper = orderItemMapper;
         this.productVariantRepository = productVariantRepository;
+        this.productImageRepository = productImageRepository;
     }
 
     @Override 
     public OrderResponse create(CreateOrderRequest request) {
         Order order = orderMapper.toEntity(request);
-        // userId, addressId, couponId
 
+        // Fetch user
+        UserAccount user = userAccountRepository.findById(request.userId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + request.userId()));
+        order.setUser(user);
+
+        // Fetch address & snapshot recipient shipping information
+        Address address = addressRepository.findById(request.addressId())
+                .orElseThrow(() -> new ResourceNotFoundException("Address not found with id: " + request.addressId()));
+        order.setAddress(address);
+        order.setReceiverName(address.getReceiverName());
+        order.setPhone(address.getPhone());
+        order.setAddressLine1(address.getAddressLine1());
+        order.setAddressLine2(address.getAddressLine2());
+        order.setCity(address.getCity());
+        order.setPostcode(address.getPostcode());
+
+        // Snapshot order items metadata
         List<OrderItem> items = request.items().stream().map(
             itemRequest -> {
                 OrderItem item = orderItemMapper.toEntity(itemRequest);
                 item.setOrder(order);
-                item.setVariant(productVariantRepository.findById(itemRequest.getVariantId())
+
+                ProductVariant variant = productVariantRepository.findById(itemRequest.getVariantId())
                     .orElseThrow(() -> new ResourceNotFoundException(
                         "Product variant not found: " + itemRequest.getVariantId()
-                    ))
-                );
+                    ));
+                item.setVariant(variant);
+
+                // Snapshot product & variant details
+                item.setProductName(variant.getProduct().getName());
+                item.setSku(variant.getSku());
+                item.setSellerId(variant.getProduct().getSellerId() != null ? variant.getProduct().getSellerId() : 0L);
+
+                String variantDetails = "";
+                if (variant.getColor() != null && !variant.getColor().isBlank()) {
+                    variantDetails += variant.getColor();
+                }
+                if (variant.getSize() != null && !variant.getSize().isBlank()) {
+                    variantDetails += (variantDetails.isEmpty() ? "" : ", ") + variant.getSize();
+                }
+                item.setVariantName(variantDetails.isEmpty() ? null : variantDetails);
+
+                List<ProductImage> images = productImageRepository.findByProduct_IdOrderByDisplayOrderAsc(variant.getProduct().getId());
+                item.setImageUrl(images.isEmpty() ? null : images.get(0).getImageUrl());
+
                 item.setTotalPrice(
-                    item.getPrice()
-                        .multiply(BigDecimal.valueOf(item.getQuantity()))
+                    item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()))
                 );
                 return item;
             }
@@ -84,12 +135,50 @@ public class OrderServiceImpl implements OrderService {
                 .add(order.getShippingFee())
                 .add(order.getTax())
         );
-        // Set Address, User, Coupon
-        order.setAddress(addressRepository.findById(request.addressId()).orElseThrow(() -> new ResourceNotFoundException("Address not found")));
-        order.setUser(userAccountRepository.findById(request.userId()).orElseThrow(() -> new ResourceNotFoundException("User not found")));
-        order.setCoupon(couponRepository.findById(request.couponId()).orElseThrow(() -> new ResourceNotFoundException("Coupon not found")));
+
+        // Optional Coupon handling & redemption validation
+        Coupon coupon = null;
+        if (request.couponId() != null) {
+            coupon = couponRepository.findById(request.couponId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Coupon not found with id: " + request.couponId()));
+
+            if (couponRedemptionRepository.existsByCoupon_IdAndUser_Id(coupon.getId(), user.getId())) {
+                throw new ResourceConflictException("User has already redeemed coupon: " + coupon.getCode());
+            }
+
+            if (coupon.getStatus() != CouponStatus.ACTIVE) {
+                throw new ResourceConflictException("Coupon is not active: " + coupon.getCode());
+            }
+
+            LocalDate today = LocalDate.now();
+            if (today.isBefore(coupon.getStartDate()) || today.isAfter(coupon.getEndDate())) {
+                throw new ResourceConflictException("Coupon is expired or not yet valid: " + coupon.getCode());
+            }
+
+            if (coupon.getUsageLimit() != null && coupon.getUsedCount() >= coupon.getUsageLimit()) {
+                throw new ResourceConflictException("Coupon usage limit reached: " + coupon.getCode());
+            }
+
+            order.setCoupon(coupon);
+        }
+
+        Order savedOrder = orderRepository.save(order);
+
+        // Record coupon redemption if coupon was applied
+        if (coupon != null) {
+            coupon.setUsedCount(coupon.getUsedCount() + 1);
+            couponRepository.save(coupon);
+
+            CouponRedemption redemption = CouponRedemption.builder()
+                    .coupon(coupon)
+                    .user(user)
+                    .order(savedOrder)
+                    .redeemedAt(LocalDateTime.now())
+                    .build();
+            couponRedemptionRepository.save(redemption);
+        }
         
-        return orderMapper.toResponse(orderRepository.save(order));
+        return orderMapper.toResponse(savedOrder);
     }
 
     @Override
@@ -102,7 +191,10 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional(readOnly = true)
     public List<OrderResponse> getByUser(Long userId) {
-        return orderRepository.findByUserId(userId).stream().map(orderMapper::toResponse).toList();
+        return orderRepository.findByUserIdOrderByCreatedAtDesc(userId)
+                .stream()
+                .map(orderMapper::toResponse)
+                .toList();
     }
 
     @Override
@@ -114,7 +206,10 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional(readOnly = true)
     public List<OrderResponse> getByStatus(OrderStatus status) {
-        return orderRepository.findByStatus(status).stream().map(orderMapper::toResponse).toList();
+        return orderRepository.findByStatusOrderByCreatedAtDesc(status)
+                .stream()
+                .map(orderMapper::toResponse)
+                .toList();
     }
 
     @Override

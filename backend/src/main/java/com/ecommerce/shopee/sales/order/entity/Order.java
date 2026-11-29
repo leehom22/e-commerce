@@ -34,7 +34,9 @@ import lombok.NoArgsConstructor;
 @Entity 
 @Table(name = "orders", indexes = {
         @Index(name = "idx_order_user_id", columnList = "user_id"),
-        @Index(name = "idx_order_status", columnList = "status") // create an index on the status column for faster queries based on order status
+        @Index(name = "idx_order_status", columnList = "status"),
+        @Index(name = "idx_order_user_created", columnList = "user_id, created_at"),
+        @Index(name = "idx_order_status_created", columnList = "status, created_at")
 })
 @Data 
 @NoArgsConstructor 
@@ -58,7 +60,25 @@ public class Order {
     @JoinColumn(name = "coupon_id")
     private Coupon coupon;
 
-    @Enumerated (EnumType.STRING)
+    @Column(name = "receiver_name", nullable = false, length = 255)
+    private String receiverName;
+
+    @Column(nullable = false, length = 20)
+    private String phone;
+
+    @Column(name = "address_line1", nullable = false, length = 255)
+    private String addressLine1;
+
+    @Column(name = "address_line2", length = 255)
+    private String addressLine2;
+
+    @Column(nullable = false, length = 100)
+    private String city;
+
+    @Column(nullable = false, length = 20)
+    private String postcode;
+
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private OrderStatus status;
 

@@ -19,6 +19,12 @@ public class OrderResponse {
     Long userId;
     Long addressId;
     Long couponId;
+    String receiverName;
+    String phone;
+    String addressLine1;
+    String addressLine2;
+    String city;
+    String postcode;
     OrderStatus status;
     BigDecimal subtotal;
     BigDecimal shippingFee;

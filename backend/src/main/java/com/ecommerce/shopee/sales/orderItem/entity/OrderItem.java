@@ -21,9 +21,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity 
-@Table (name = "order_items", indexes = {
+@Table(name = "order_items", indexes = {
         @Index(name = "idx_order_item_order_id", columnList = "order_id"),
-        @Index (name = "idx_order_item_variant_id", columnList = "variant_id")
+        @Index(name = "idx_order_item_variant_id", columnList = "variant_id"),
+        @Index(name = "idx_order_items_seller", columnList = "seller_id, order_id")
 })
 @Data 
 @AllArgsConstructor 
@@ -42,10 +43,25 @@ public class OrderItem {
     @JoinColumn(name = "variant_id", nullable = false)
     private ProductVariant variant;
 
+    @Column(name = "product_name", nullable = false, length = 255)
+    private String productName;
+
+    @Column(name = "variant_name", length = 255)
+    private String variantName;
+
+    @Column(nullable = false, length = 255)
+    private String sku;
+
+    @Column(name = "image_url", length = 1000)
+    private String imageUrl;
+
+    @Column(name = "seller_id", nullable = false)
+    private Long sellerId;
+
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal price;
 
-    @Column (nullable = false)
+    @Column(nullable = false)
     private Integer quantity;
 
     @Column(nullable = false, precision = 19, scale = 2)

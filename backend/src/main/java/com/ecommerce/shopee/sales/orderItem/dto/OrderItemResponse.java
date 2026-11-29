@@ -8,6 +8,11 @@ import lombok.Data;
 public class OrderItemResponse {
     Long id;
     Long variantId;
+    String productName;
+    String variantName;
+    String sku;
+    String imageUrl;
+    Long sellerId;
     BigDecimal price;
     Integer quantity;
     BigDecimal discount;

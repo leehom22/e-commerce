@@ -20,6 +20,12 @@ public interface OrderMapper {
     @Mapping(target = "user", ignore = true)
     @Mapping(target = "address", ignore = true)
     @Mapping(target = "coupon", ignore = true)
+    @Mapping(target = "receiverName", ignore = true)
+    @Mapping(target = "phone", ignore = true)
+    @Mapping(target = "addressLine1", ignore = true)
+    @Mapping(target = "addressLine2", ignore = true)
+    @Mapping(target = "city", ignore = true)
+    @Mapping(target = "postcode", ignore = true)
     Order toEntity(CreateOrderRequest request);
 
     // Entity -> Response
