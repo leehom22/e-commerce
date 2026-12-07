@@ -3,6 +3,7 @@ package com.ecommerce.shopee.sales.order.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -11,6 +12,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +21,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
 import com.ecommerce.shopee.common.exception.InsufficientStockException;
+import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.product.Product;
+import com.ecommerce.shopee.product.image.ProductImage;
 import com.ecommerce.shopee.product.image.ProductImageRepository;
 import com.ecommerce.shopee.product.inventory.service.InventoryService;
 import com.ecommerce.shopee.product.variant.ProductVariant;
@@ -92,6 +96,21 @@ class OrderServiceImplTest {
         inOrder.verify(inventoryService).deductStock(10L, 1);
         inOrder.verify(inventoryService).deductStock(20L, 5);
         inOrder.verify(orderRepository).save(any(Order.class));
+        verify(productVariantRepository).findWithProductByIdIn(anyCollection());
+        verify(productVariantRepository, never()).findById(any());
+        verify(productImageRepository).findByProduct_IdInOrderByProduct_IdAscDisplayOrderAsc(anyCollection());
+        verify(productImageRepository, never()).findByProduct_IdOrderByDisplayOrderAsc(any());
+    }
+
+    @Test
+    void createThrowsResourceNotFoundWhenVariantMissingInBatch() {
+        CreateOrderRequest request = buildRequest(itemRequest(10L, 1), itemRequest(99L, 1));
+        stubOrderDependencies(10L);
+
+        assertThrows(ResourceNotFoundException.class, () -> service.create(request));
+
+        verify(inventoryService, never()).deductStock(any(), any());
+        verify(orderRepository, never()).save(any(Order.class));
     }
 
     @Test
@@ -153,6 +172,8 @@ class OrderServiceImplTest {
             return item;
         });
 
+        List<ProductVariant> variants = new ArrayList<>();
+        List<ProductImage> images = new ArrayList<>();
         for (Long variantId : variantIds) {
             Product product = new Product();
             product.setId(100L + variantId);
@@ -163,11 +184,18 @@ class OrderServiceImplTest {
             variant.setId(variantId);
             variant.setSku("SKU-" + variantId);
             variant.setProduct(product);
+            variants.add(variant);
 
-            when(productVariantRepository.findById(variantId)).thenReturn(Optional.of(variant));
-            when(productImageRepository.findByProduct_IdOrderByDisplayOrderAsc(product.getId()))
-                    .thenReturn(List.of());
+            ProductImage primaryImage = new ProductImage();
+            primaryImage.setProduct(product);
+            primaryImage.setDisplayOrder(1);
+            primaryImage.setImageUrl("https://cdn.example.com/" + product.getId() + ".jpg");
+            images.add(primaryImage);
         }
+
+        when(productVariantRepository.findWithProductByIdIn(anyCollection())).thenReturn(variants);
+        when(productImageRepository.findByProduct_IdInOrderByProduct_IdAscDisplayOrderAsc(anyCollection()))
+                .thenReturn(images);
 
         when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
     }

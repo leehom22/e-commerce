@@ -4,9 +4,13 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -98,16 +102,36 @@ public class OrderServiceImpl implements OrderService {
         order.setCity(address.getCity());
         order.setPostcode(address.getPostcode());
 
+        // Batch pre-fetch variants (with products) and primary product images to avoid N+1 queries
+        Set<Long> variantIds = request.items().stream()
+                .map(OrderItemRequest::getVariantId)
+                .collect(Collectors.toSet());
+        Map<Long, ProductVariant> variantMap = productVariantRepository.findWithProductByIdIn(variantIds)
+                .stream()
+                .collect(Collectors.toMap(ProductVariant::getId, Function.identity()));
+
+        Set<Long> productIds = variantMap.values().stream()
+                .map(variant -> variant.getProduct().getId())
+                .collect(Collectors.toSet());
+        Map<Long, String> primaryImageByProductId = new HashMap<>();
+        if (!productIds.isEmpty()) {
+            for (ProductImage image : productImageRepository.findByProduct_IdInOrderByProduct_IdAscDisplayOrderAsc(productIds)) {
+                primaryImageByProductId.putIfAbsent(image.getProduct().getId(), image.getImageUrl());
+            }
+        }
+
         // Snapshot order items metadata
         List<OrderItem> items = request.items().stream().map(
             itemRequest -> {
                 OrderItem item = orderItemMapper.toEntity(itemRequest);
                 item.setOrder(order);
 
-                ProductVariant variant = productVariantRepository.findById(itemRequest.getVariantId())
-                    .orElseThrow(() -> new ResourceNotFoundException(
+                ProductVariant variant = variantMap.get(itemRequest.getVariantId());
+                if (variant == null) {
+                    throw new ResourceNotFoundException(
                         "Product variant not found: " + itemRequest.getVariantId()
-                    ));
+                    );
+                }
                 item.setVariant(variant);
 
                 // Snapshot product & variant details
@@ -124,8 +148,7 @@ public class OrderServiceImpl implements OrderService {
                 }
                 item.setVariantName(variantDetails.isEmpty() ? null : variantDetails);
 
-                List<ProductImage> images = productImageRepository.findByProduct_IdOrderByDisplayOrderAsc(variant.getProduct().getId());
-                item.setImageUrl(images.isEmpty() ? null : images.get(0).getImageUrl());
+                item.setImageUrl(primaryImageByProductId.get(variant.getProduct().getId()));
 
                 item.setTotalPrice(
                     item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()))
