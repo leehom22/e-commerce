@@ -1,8 +1,13 @@
-package com.ecommerce.shopee.common.exception;
+package com.ecommerce.shopee.common;
 
 import com.ecommerce.shopee.auth.exception.runtimeException.AccountDisabledException;
 import com.ecommerce.shopee.auth.exception.runtimeException.EmailAlreadyRegisteredException;
 import com.ecommerce.shopee.auth.exception.runtimeException.InvalidCredentialsException;
+import com.ecommerce.shopee.common.exception.ErrorResponse;
+import com.ecommerce.shopee.common.exception.InsufficientStockException;
+import com.ecommerce.shopee.common.exception.ResourceConflictException;
+import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -47,6 +52,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleResourceConflictException(ResourceConflictException ex) {
         return response(HttpStatus.CONFLICT, ex.getMessage());
     }   
+
+    @ExceptionHandler(InsufficientStockException.class)
+    public ResponseEntity<ErrorResponse> handleInsufficientStock(InsufficientStockException ex) {
+        return response(HttpStatus.CONFLICT, ex.getMessage());
+    }
 
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
     public ResponseEntity<ErrorResponse> handleOptimisticLockingFailure(ObjectOptimisticLockingFailureException ex) {

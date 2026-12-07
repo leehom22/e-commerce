@@ -1,5 +1,6 @@
 package com.ecommerce.shopee.product.inventory.service;
 
+import com.ecommerce.shopee.common.exception.InsufficientStockException;
 import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.product.inventory.Inventory;
 import com.ecommerce.shopee.product.inventory.InventoryRepository;
@@ -12,6 +13,7 @@ import com.ecommerce.shopee.product.variant.ProductVariantRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -125,6 +127,16 @@ public class InventoryServiceImpl implements InventoryService {
         return inventoryMapper.toResponse(updatedInventory);
     }
 
+    @Override
+    public void deductStock(Long variantId, Integer quantity) {
+        if (quantity == null || quantity <= 0) {
+            throw new IllegalArgumentException("Deduction quantity must be positive");
+        }
+        int updated = inventoryRepository.deductStock(variantId, quantity, LocalDateTime.now());
+        if (updated == 0) {
+            throw new InsufficientStockException("Insufficient stock for variant: " + variantId);
+        }
+    }
 
     @Override
     public void deleteInventory(Long id) {

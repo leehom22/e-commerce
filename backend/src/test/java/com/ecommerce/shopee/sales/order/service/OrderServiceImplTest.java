@@ -1,0 +1,174 @@
+package com.ecommerce.shopee.sales.order.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
+
+import com.ecommerce.shopee.common.exception.InsufficientStockException;
+import com.ecommerce.shopee.product.Product;
+import com.ecommerce.shopee.product.image.ProductImageRepository;
+import com.ecommerce.shopee.product.inventory.service.InventoryService;
+import com.ecommerce.shopee.product.variant.ProductVariant;
+import com.ecommerce.shopee.product.variant.ProductVariantRepository;
+import com.ecommerce.shopee.sales.coupon.repository.CouponRedemptionRepository;
+import com.ecommerce.shopee.sales.coupon.repository.CouponRepository;
+import com.ecommerce.shopee.sales.order.dto.CreateOrderRequest;
+import com.ecommerce.shopee.sales.order.dto.OrderResponse;
+import com.ecommerce.shopee.sales.order.entity.Order;
+import com.ecommerce.shopee.sales.order.mapper.OrderMapper;
+import com.ecommerce.shopee.sales.order.repository.OrderRepository;
+import com.ecommerce.shopee.sales.orderItem.dto.OrderItemRequest;
+import com.ecommerce.shopee.sales.orderItem.entity.OrderItem;
+import com.ecommerce.shopee.sales.orderItem.mapper.OrderItemMapper;
+import com.ecommerce.shopee.user.address.Address;
+import com.ecommerce.shopee.user.address.AddressRepository;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
+import com.ecommerce.shopee.user.userAccount.UserAccountRepository;
+
+class OrderServiceImplTest {
+
+    private OrderRepository orderRepository;
+    private AddressRepository addressRepository;
+    private UserAccountRepository userAccountRepository;
+    private OrderMapper orderMapper;
+    private OrderItemMapper orderItemMapper;
+    private ProductVariantRepository productVariantRepository;
+    private ProductImageRepository productImageRepository;
+    private InventoryService inventoryService;
+    private OrderServiceImpl service;
+
+    @BeforeEach
+    void setUp() {
+        orderRepository = mock(OrderRepository.class);
+        addressRepository = mock(AddressRepository.class);
+        userAccountRepository = mock(UserAccountRepository.class);
+        orderMapper = mock(OrderMapper.class);
+        orderItemMapper = mock(OrderItemMapper.class);
+        productVariantRepository = mock(ProductVariantRepository.class);
+        productImageRepository = mock(ProductImageRepository.class);
+        inventoryService = mock(InventoryService.class);
+
+        service = new OrderServiceImpl(
+                orderRepository,
+                addressRepository,
+                userAccountRepository,
+                mock(CouponRepository.class),
+                mock(CouponRedemptionRepository.class),
+                orderMapper,
+                orderItemMapper,
+                productVariantRepository,
+                productImageRepository,
+                inventoryService);
+    }
+
+    @Test
+    void createDeductsAggregatedStockInSortedVariantOrderBeforeSaving() {
+        CreateOrderRequest request = buildRequest(
+                itemRequest(20L, 2),
+                itemRequest(10L, 1),
+                itemRequest(20L, 3));
+        stubOrderDependencies(10L, 20L);
+        OrderResponse expected = new OrderResponse();
+        when(orderMapper.toResponse(any(Order.class))).thenReturn(expected);
+
+        OrderResponse actual = service.create(request);
+
+        assertEquals(expected, actual);
+        InOrder inOrder = inOrder(inventoryService, orderRepository);
+        inOrder.verify(inventoryService).deductStock(10L, 1);
+        inOrder.verify(inventoryService).deductStock(20L, 5);
+        inOrder.verify(orderRepository).save(any(Order.class));
+    }
+
+    @Test
+    void createThrowsInsufficientStockAndDoesNotSaveOrder() {
+        CreateOrderRequest request = buildRequest(itemRequest(10L, 4));
+        stubOrderDependencies(10L);
+        doThrow(new InsufficientStockException("Insufficient stock for variant: 10"))
+                .when(inventoryService).deductStock(10L, 4);
+
+        assertThrows(InsufficientStockException.class, () -> service.create(request));
+
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    private CreateOrderRequest buildRequest(OrderItemRequest... items) {
+        return new CreateOrderRequest(
+                1L,
+                2L,
+                null,
+                new BigDecimal("5.00"),
+                new BigDecimal("1.00"),
+                List.of(items));
+    }
+
+    private OrderItemRequest itemRequest(Long variantId, int quantity) {
+        OrderItemRequest item = new OrderItemRequest();
+        item.setVariantId(variantId);
+        item.setPrice(new BigDecimal("25.00"));
+        item.setQuantity(quantity);
+        item.setDiscount(BigDecimal.ZERO);
+        return item;
+    }
+
+    private void stubOrderDependencies(Long... variantIds) {
+        Order mappedOrder = new Order();
+        mappedOrder.setShippingFee(new BigDecimal("5.00"));
+        mappedOrder.setTax(new BigDecimal("1.00"));
+        when(orderMapper.toEntity(any(CreateOrderRequest.class))).thenReturn(mappedOrder);
+
+        UserAccount user = new UserAccount();
+        user.setId(1L);
+        when(userAccountRepository.findById(1L)).thenReturn(Optional.of(user));
+
+        Address address = new Address();
+        address.setId(2L);
+        address.setReceiverName("Alice");
+        address.setPhone("1234567890");
+        address.setAddressLine1("123 Main St");
+        address.setCity("KL");
+        address.setPostcode("50000");
+        when(addressRepository.findById(2L)).thenReturn(Optional.of(address));
+
+        when(orderItemMapper.toEntity(any(OrderItemRequest.class))).thenAnswer(inv -> {
+            OrderItemRequest req = inv.getArgument(0);
+            OrderItem item = new OrderItem();
+            item.setPrice(req.getPrice());
+            item.setQuantity(req.getQuantity());
+            item.setDiscount(req.getDiscount());
+            return item;
+        });
+
+        for (Long variantId : variantIds) {
+            Product product = new Product();
+            product.setId(100L + variantId);
+            product.setName("Product " + variantId);
+            product.setSellerId(7L);
+
+            ProductVariant variant = new ProductVariant();
+            variant.setId(variantId);
+            variant.setSku("SKU-" + variantId);
+            variant.setProduct(product);
+
+            when(productVariantRepository.findById(variantId)).thenReturn(Optional.of(variant));
+            when(productImageRepository.findByProduct_IdOrderByDisplayOrderAsc(product.getId()))
+                    .thenReturn(List.of());
+        }
+
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> inv.getArgument(0));
+    }
+}

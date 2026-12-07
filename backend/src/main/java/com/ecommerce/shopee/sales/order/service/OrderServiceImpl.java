@@ -5,6 +5,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +17,7 @@ import com.ecommerce.shopee.common.exception.ResourceConflictException;
 import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.product.image.ProductImage;
 import com.ecommerce.shopee.product.image.ProductImageRepository;
+import com.ecommerce.shopee.product.inventory.service.InventoryService;
 import com.ecommerce.shopee.product.variant.ProductVariant;
 import com.ecommerce.shopee.product.variant.ProductVariantRepository;
 import com.ecommerce.shopee.sales.coupon.entity.Coupon;
@@ -29,6 +32,7 @@ import com.ecommerce.shopee.sales.order.entity.Order;
 import com.ecommerce.shopee.sales.order.entity.OrderStatus;
 import com.ecommerce.shopee.sales.order.mapper.OrderMapper;
 import com.ecommerce.shopee.sales.order.repository.OrderRepository;
+import com.ecommerce.shopee.sales.orderItem.dto.OrderItemRequest;
 import com.ecommerce.shopee.sales.orderItem.entity.OrderItem;
 import com.ecommerce.shopee.sales.orderItem.mapper.OrderItemMapper;
 import com.ecommerce.shopee.user.address.Address;
@@ -49,6 +53,7 @@ public class OrderServiceImpl implements OrderService {
     private final OrderItemMapper orderItemMapper;
     private final ProductVariantRepository productVariantRepository;
     private final ProductImageRepository productImageRepository;
+    private final InventoryService inventoryService;
 
     public OrderServiceImpl(
             OrderRepository orderRepository,
@@ -59,7 +64,8 @@ public class OrderServiceImpl implements OrderService {
             OrderMapper orderMapper,
             OrderItemMapper orderItemMapper,
             ProductVariantRepository productVariantRepository,
-            ProductImageRepository productImageRepository) {
+            ProductImageRepository productImageRepository,
+            InventoryService inventoryService) {
         this.orderRepository = orderRepository;
         this.addressRepository = addressRepository;
         this.userAccountRepository = userAccountRepository;
@@ -69,6 +75,7 @@ public class OrderServiceImpl implements OrderService {
         this.orderItemMapper = orderItemMapper;
         this.productVariantRepository = productVariantRepository;
         this.productImageRepository = productImageRepository;
+        this.inventoryService = inventoryService;
     }
 
     @Override 
@@ -162,6 +169,15 @@ public class OrderServiceImpl implements OrderService {
             }
 
             order.setCoupon(coupon);
+        }
+
+        // Atomically deduct stock in deterministic variantId order to prevent deadlocks
+        Map<Long, Integer> quantitiesByVariant = new TreeMap<>();
+        for (OrderItemRequest itemRequest : request.items()) {
+            quantitiesByVariant.merge(itemRequest.getVariantId(), itemRequest.getQuantity(), Integer::sum);
+        }
+        for (Map.Entry<Long, Integer> entry : quantitiesByVariant.entrySet()) {
+            inventoryService.deductStock(entry.getKey(), entry.getValue());
         }
 
         Order savedOrder = orderRepository.save(order);

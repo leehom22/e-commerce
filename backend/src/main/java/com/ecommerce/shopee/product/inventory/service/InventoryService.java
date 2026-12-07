@@ -18,5 +18,7 @@ public interface InventoryService {
 
     InventoryResponse updateInventory(Long id, UpdateInventoryRequest inventory);
 
+    void deductStock(Long variantId, Integer quantity);
+
     void deleteInventory(Long id);
 }
