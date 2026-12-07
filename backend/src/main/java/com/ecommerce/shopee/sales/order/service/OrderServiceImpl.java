@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -75,7 +77,7 @@ public class OrderServiceImpl implements OrderService {
 
         // Fetch user
         UserAccount user = userAccountRepository.findById(request.userId())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + request.userId()));
+                .orElseThrow(()-> new ResourceNotFoundException("User not found with id: " + request.userId()));
         order.setUser(user);
 
         // Fetch address & snapshot recipient shipping information
@@ -184,32 +186,30 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional(readOnly = true)
     public OrderResponse getById(Long id) {
-        return orderMapper.toResponse(orderRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + id)));
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<OrderResponse> getByUser(Long userId) {
-        return orderRepository.findByUserIdOrderByCreatedAtDesc(userId)
-                .stream()
+        return orderRepository.findWithDetailsById(id)
                 .map(orderMapper::toResponse)
-                .toList();
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<OrderResponse> getAll() {
-        return orderRepository.findAll().stream().map(orderMapper::toResponse).toList();
+    public Page<OrderResponse> getByUser(Long userId, Pageable pageable) {
+        return orderRepository.findByUserId(userId, pageable)
+                .map(orderMapper::toResponse);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<OrderResponse> getByStatus(OrderStatus status) {
-        return orderRepository.findByStatusOrderByCreatedAtDesc(status)
-                .stream()
-                .map(orderMapper::toResponse)
-                .toList();
+    public Page<OrderResponse> getAll(Pageable pageable) {
+        return orderRepository.findAll(pageable)
+                .map(orderMapper::toResponse);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<OrderResponse> getByStatus(OrderStatus status, Pageable pageable) {
+        return orderRepository.findByStatus(status, pageable)
+                .map(orderMapper::toResponse);
     }
 
     @Override

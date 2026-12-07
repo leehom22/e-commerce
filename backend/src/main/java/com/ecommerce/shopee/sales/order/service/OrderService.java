@@ -1,6 +1,7 @@
 package com.ecommerce.shopee.sales.order.service;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import com.ecommerce.shopee.sales.order.dto.CreateOrderRequest;
 import com.ecommerce.shopee.sales.order.dto.OrderResponse;
@@ -10,9 +11,9 @@ import com.ecommerce.shopee.sales.order.entity.OrderStatus;
 public interface OrderService {
     OrderResponse create(CreateOrderRequest request);
     OrderResponse getById(Long id);
-    List<OrderResponse> getByUser(Long userId);
-    List<OrderResponse> getAll();
-    List<OrderResponse> getByStatus(OrderStatus status);
+    Page<OrderResponse> getByUser(Long userId, Pageable pageable);
+    Page<OrderResponse> getAll(Pageable pageable);
+    Page<OrderResponse> getByStatus(OrderStatus status, Pageable pageable);
     OrderResponse updateStatus(Long id, UpdateOrderStatusRequest request);
     void delete(Long id);
 }
