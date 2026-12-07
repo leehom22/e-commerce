@@ -1,7 +1,8 @@
 package com.ecommerce.shopee.product;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,13 +23,12 @@ import com.ecommerce.shopee.product.service.ProductService;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 
 import io.swagger.v3.oas.annotations.Operation;
-import org.springframework.web.bind.annotation.RequestBody;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController 
 @RequestMapping("/api/products")
-@Tag (name = "Product Controller", description = "Handles product-related operations")
+@Tag(name = "Product Controller", description = "Handles product-related operations")
 public class ProductController {
     private final ProductService productService;
 
@@ -42,17 +43,17 @@ public class ProductController {
         @Valid @RequestBody CreateProductRequest request,
         @AuthenticationPrincipal UserAccount currentUser
     ) {
-
         Long sellerId = currentUser.getId();
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(productService.createProduct(request,sellerId));
+                .body(productService.createProduct(request, sellerId));
     }
     
     @GetMapping
     @Operation(summary = "Get all products")
-    public ResponseEntity<List<ProductResponse>> getAllProducts() {
-        return ResponseEntity.ok(productService.getAllProducts());
+    public ResponseEntity<Page<ProductResponse>> getAllProducts(
+            @PageableDefault(size = 20) Pageable pageable) {
+        return ResponseEntity.ok(productService.getAllProducts(pageable));
     }
 
     @GetMapping("/{id}")
@@ -85,33 +86,37 @@ public class ProductController {
 
     @GetMapping("/my-products")
     @Operation(summary = "Get current seller's products")
-    public ResponseEntity<List<ProductResponse>> getMyProducts(
-            @AuthenticationPrincipal UserAccount currentUser
+    public ResponseEntity<Page<ProductResponse>> getMyProducts(
+            @AuthenticationPrincipal UserAccount currentUser,
+            @PageableDefault(size = 20) Pageable pageable
     ) {
-        return ResponseEntity.ok(productService.getProductsBySeller(currentUser.getId()));
+        return ResponseEntity.ok(productService.getProductsBySeller(currentUser.getId(), pageable));
     }
 
     @GetMapping("/category/{categoryId}")
     @Operation(summary = "Get product by category")
-    public ResponseEntity<List<ProductResponse>> getProductsByCategory(
-            @PathVariable Long categoryId
+    public ResponseEntity<Page<ProductResponse>> getProductsByCategory(
+            @PathVariable Long categoryId,
+            @PageableDefault(size = 20) Pageable pageable
     ) {
-        return ResponseEntity.ok(productService.getProductsByCategory(categoryId));
+        return ResponseEntity.ok(productService.getProductsByCategory(categoryId, pageable));
     }
 
     @GetMapping("/seller/{sellerId}")
     @Operation(summary = "Get product by seller")
-    public ResponseEntity<List<ProductResponse>> getProductsBySeller(
-            @PathVariable Long sellerId
+    public ResponseEntity<Page<ProductResponse>> getProductsBySeller(
+            @PathVariable Long sellerId,
+            @PageableDefault(size = 20) Pageable pageable
     ) {
-        return ResponseEntity.ok(productService.getProductsBySeller(sellerId));
+        return ResponseEntity.ok(productService.getProductsBySeller(sellerId, pageable));
     }
 
     @GetMapping("/status/{status}")
     @Operation(summary = "Get product by status")
-    public ResponseEntity<List<ProductResponse>> getProductsByStatus(
-            @PathVariable String status
+    public ResponseEntity<Page<ProductResponse>> getProductsByStatus(
+            @PathVariable String status,
+            @PageableDefault(size = 20) Pageable pageable
     ) {
-        return ResponseEntity.ok(productService.getProductsByStatus(status));
+        return ResponseEntity.ok(productService.getProductsByStatus(status, pageable));
     }
 }

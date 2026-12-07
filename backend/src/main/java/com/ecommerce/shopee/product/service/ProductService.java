@@ -1,8 +1,8 @@
 package com.ecommerce.shopee.product.service;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
-import com.ecommerce.shopee.product.Product;
 import com.ecommerce.shopee.product.dto.CreateProductRequest;
 import com.ecommerce.shopee.product.dto.ProductResponse;
 import com.ecommerce.shopee.product.dto.UpdateProductRequest;
@@ -11,15 +11,15 @@ public interface ProductService {
 
     ProductResponse createProduct(CreateProductRequest product, Long sellerId);
 
-    List<ProductResponse> getAllProducts();
+    Page<ProductResponse> getAllProducts(Pageable pageable);
 
     ProductResponse getProductById(Long id);
 
-    List<ProductResponse> getProductsByCategory(Long categoryId);
+    Page<ProductResponse> getProductsByCategory(Long categoryId, Pageable pageable);
 
-    List<ProductResponse> getProductsBySeller(Long sellerId);
+    Page<ProductResponse> getProductsBySeller(Long sellerId, Pageable pageable);
 
-    List<ProductResponse> getProductsByStatus(String status);
+    Page<ProductResponse> getProductsByStatus(String status, Pageable pageable);
     
     ProductResponse updateProduct(Long id, UpdateProductRequest product, Long currentUserId);
 

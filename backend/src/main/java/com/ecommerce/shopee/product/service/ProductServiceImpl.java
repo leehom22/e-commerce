@@ -1,7 +1,7 @@
 package com.ecommerce.shopee.product.service;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,10 +46,10 @@ public class ProductServiceImpl implements ProductService {
     public ProductResponse createProduct(CreateProductRequest request, Long sellerId) {
 
         UserAccount seller = userAccountRepository.findById(sellerId)
-        .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + sellerId));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + sellerId));
 
         if (!seller.hasRole(RoleType.SELLER)) {
-        throw new RuntimeException("User is not a seller");
+            throw new RuntimeException("User is not a seller");
         }
 
         Product product = productMapper.toEntity(request);
@@ -70,18 +70,15 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductResponse> getAllProducts() {
-
-        List<Product> products = productRepository.findAll();
-
-        return productMapper.toResponseList(products);
+    public Page<ProductResponse> getAllProducts(Pageable pageable) {
+        return productRepository.findAll(pageable)
+                .map(productMapper::toResponse);
     }
 
     @Override
     @Transactional(readOnly = true)
     public ProductResponse getProductById(Long id) {
-
-        Product product = productRepository.findById(id)
+        Product product = productRepository.findWithDetailsById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "Product not found with id: " + id
@@ -96,7 +93,6 @@ public class ProductServiceImpl implements ProductService {
             UpdateProductRequest request,
             Long currentUserId
     ) {
-
         Product product = productRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
@@ -119,7 +115,6 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public void deleteProduct(Long id, Long currentUserId) {
-
         Product product = productRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
@@ -138,31 +133,22 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductResponse> getProductsByCategory(Long categoryId) {
-
-        List<Product> products =
-                productRepository.findByCategory_CategoryId(categoryId);
-
-        return productMapper.toResponseList(products);
+    public Page<ProductResponse> getProductsByCategory(Long categoryId, Pageable pageable) {
+        return productRepository.findByCategory_CategoryId(categoryId, pageable)
+                .map(productMapper::toResponse);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductResponse> getProductsBySeller(Long sellerId) {
-
-        List<Product> products =
-                productRepository.findBySellerId(sellerId);
-
-        return productMapper.toResponseList(products);
+    public Page<ProductResponse> getProductsBySeller(Long sellerId, Pageable pageable) {
+        return productRepository.findBySellerId(sellerId, pageable)
+                .map(productMapper::toResponse);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductResponse> getProductsByStatus(String status) {
-
-        List<Product> products =
-                productRepository.findByStatus(status);
-
-        return productMapper.toResponseList(products);
+    public Page<ProductResponse> getProductsByStatus(String status, Pageable pageable) {
+        return productRepository.findByStatus(status, pageable)
+                .map(productMapper::toResponse);
     }
 }
