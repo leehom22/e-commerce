@@ -26,7 +26,6 @@ import com.ecommerce.shopee.product.variant.ProductVariant;
 import com.ecommerce.shopee.product.variant.ProductVariantRepository;
 import com.ecommerce.shopee.sales.coupon.entity.Coupon;
 import com.ecommerce.shopee.sales.coupon.entity.CouponRedemption;
-import com.ecommerce.shopee.sales.coupon.entity.CouponStatus;
 import com.ecommerce.shopee.sales.coupon.repository.CouponRedemptionRepository;
 import com.ecommerce.shopee.sales.coupon.repository.CouponRepository;
 import com.ecommerce.shopee.sales.order.dto.CreateOrderRequest;
@@ -171,26 +170,15 @@ public class OrderServiceImpl implements OrderService {
         // Optional Coupon handling & redemption validation
         Coupon coupon = null;
         if (request.couponId() != null) {
-            coupon = couponRepository.findById(request.couponId())
+            coupon = couponRepository.findByIdForUpdate(request.couponId())
                     .orElseThrow(() -> new ResourceNotFoundException("Coupon not found with id: " + request.couponId()));
 
             if (couponRedemptionRepository.existsByCoupon_IdAndUser_Id(coupon.getId(), user.getId())) {
                 throw new ResourceConflictException("User has already redeemed coupon: " + coupon.getCode());
             }
 
-            if (coupon.getStatus() != CouponStatus.ACTIVE) {
-                throw new ResourceConflictException("Coupon is not active: " + coupon.getCode());
-            }
-
-            LocalDate today = LocalDate.now();
-            if (today.isBefore(coupon.getStartDate()) || today.isAfter(coupon.getEndDate())) {
-                throw new ResourceConflictException("Coupon is expired or not yet valid: " + coupon.getCode());
-            }
-
-            if (coupon.getUsageLimit() != null && coupon.getUsedCount() >= coupon.getUsageLimit()) {
-                throw new ResourceConflictException("Coupon usage limit reached: " + coupon.getCode());
-            }
-
+            coupon.validateApplicable(order.getSubtotal(), LocalDate.now());
+            coupon.incrementUsage();
             order.setCoupon(coupon);
         }
 
@@ -207,7 +195,6 @@ public class OrderServiceImpl implements OrderService {
 
         // Record coupon redemption if coupon was applied
         if (coupon != null) {
-            coupon.setUsedCount(coupon.getUsedCount() + 1);
             couponRepository.save(coupon);
 
             CouponRedemption redemption = CouponRedemption.builder()

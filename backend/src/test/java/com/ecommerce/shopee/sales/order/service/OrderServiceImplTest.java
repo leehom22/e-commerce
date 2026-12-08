@@ -12,6 +12,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
 import com.ecommerce.shopee.common.exception.InsufficientStockException;
+import com.ecommerce.shopee.common.exception.ResourceConflictException;
 import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.product.Product;
 import com.ecommerce.shopee.product.image.ProductImage;
@@ -28,6 +30,10 @@ import com.ecommerce.shopee.product.image.ProductImageRepository;
 import com.ecommerce.shopee.product.inventory.service.InventoryService;
 import com.ecommerce.shopee.product.variant.ProductVariant;
 import com.ecommerce.shopee.product.variant.ProductVariantRepository;
+import com.ecommerce.shopee.sales.coupon.entity.Coupon;
+import com.ecommerce.shopee.sales.coupon.entity.CouponRedemption;
+import com.ecommerce.shopee.sales.coupon.entity.CouponStatus;
+import com.ecommerce.shopee.sales.coupon.entity.DiscountType;
 import com.ecommerce.shopee.sales.coupon.repository.CouponRedemptionRepository;
 import com.ecommerce.shopee.sales.coupon.repository.CouponRepository;
 import com.ecommerce.shopee.sales.order.dto.CreateOrderRequest;
@@ -53,6 +59,8 @@ class OrderServiceImplTest {
     private ProductVariantRepository productVariantRepository;
     private ProductImageRepository productImageRepository;
     private InventoryService inventoryService;
+    private CouponRepository couponRepository;
+    private CouponRedemptionRepository couponRedemptionRepository;
     private OrderServiceImpl service;
 
     @BeforeEach
@@ -65,13 +73,15 @@ class OrderServiceImplTest {
         productVariantRepository = mock(ProductVariantRepository.class);
         productImageRepository = mock(ProductImageRepository.class);
         inventoryService = mock(InventoryService.class);
+        couponRepository = mock(CouponRepository.class);
+        couponRedemptionRepository = mock(CouponRedemptionRepository.class);
 
         service = new OrderServiceImpl(
                 orderRepository,
                 addressRepository,
                 userAccountRepository,
-                mock(CouponRepository.class),
-                mock(CouponRedemptionRepository.class),
+                couponRepository,
+                couponRedemptionRepository,
                 orderMapper,
                 orderItemMapper,
                 productVariantRepository,
@@ -122,6 +132,78 @@ class OrderServiceImplTest {
 
         assertThrows(InsufficientStockException.class, () -> service.create(request));
 
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
+    void createAppliesValidCouponWithPessimisticLockAndRecordsRedemption() {
+        CreateOrderRequest request = new CreateOrderRequest(
+                1L,
+                2L,
+                55L,
+                new BigDecimal("5.00"),
+                new BigDecimal("1.00"),
+                List.of(itemRequest(10L, 2)));
+        stubOrderDependencies(10L);
+
+        LocalDate today = LocalDate.now();
+        Coupon coupon = Coupon.builder()
+                .id(55L)
+                .code("SAVE10")
+                .discountType(DiscountType.FIXED_AMOUNT)
+                .discountValue(new BigDecimal("10.00"))
+                .minOrderAmount(new BigDecimal("50.00"))
+                .startDate(today.minusDays(1))
+                .endDate(today.plusDays(1))
+                .usageLimit(10)
+                .usedCount(3)
+                .status(CouponStatus.ACTIVE)
+                .build();
+        when(couponRepository.findByIdForUpdate(55L)).thenReturn(Optional.of(coupon));
+        when(couponRedemptionRepository.existsByCoupon_IdAndUser_Id(55L, 1L)).thenReturn(false);
+        OrderResponse expected = new OrderResponse();
+        when(orderMapper.toResponse(any(Order.class))).thenReturn(expected);
+
+        OrderResponse actual = service.create(request);
+
+        assertEquals(expected, actual);
+        assertEquals(4, coupon.getUsedCount());
+        verify(couponRepository).findByIdForUpdate(55L);
+        verify(couponRepository).save(coupon);
+        verify(couponRedemptionRepository).save(any(CouponRedemption.class));
+    }
+
+    @Test
+    void createRejectsCouponWhenSubtotalBelowMinOrderAmount() {
+        CreateOrderRequest request = new CreateOrderRequest(
+                1L,
+                2L,
+                55L,
+                new BigDecimal("5.00"),
+                new BigDecimal("1.00"),
+                List.of(itemRequest(10L, 1)));
+        stubOrderDependencies(10L);
+
+        LocalDate today = LocalDate.now();
+        Coupon coupon = Coupon.builder()
+                .id(55L)
+                .code("SAVE10")
+                .discountType(DiscountType.FIXED_AMOUNT)
+                .discountValue(new BigDecimal("10.00"))
+                .minOrderAmount(new BigDecimal("50.00"))
+                .startDate(today.minusDays(1))
+                .endDate(today.plusDays(1))
+                .usageLimit(10)
+                .usedCount(3)
+                .status(CouponStatus.ACTIVE)
+                .build();
+        when(couponRepository.findByIdForUpdate(55L)).thenReturn(Optional.of(coupon));
+        when(couponRedemptionRepository.existsByCoupon_IdAndUser_Id(55L, 1L)).thenReturn(false);
+
+        assertThrows(ResourceConflictException.class, () -> service.create(request));
+
+        assertEquals(3, coupon.getUsedCount());
+        verify(inventoryService, never()).deductStock(any(), any());
         verify(orderRepository, never()).save(any(Order.class));
     }
 

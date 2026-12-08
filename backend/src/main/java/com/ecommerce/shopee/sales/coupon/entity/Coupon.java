@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import com.ecommerce.shopee.common.exception.ResourceConflictException;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -81,5 +83,29 @@ public class Coupon {
     @PreUpdate
     void preUpdate() {
         updatedAt = LocalDateTime.now();
+    }
+
+    public void validateApplicable(BigDecimal orderSubtotal, LocalDate currentDate) {
+        if (status != CouponStatus.ACTIVE) {
+            throw new ResourceConflictException("Coupon is not active: " + code);
+        }
+        if (currentDate.isBefore(startDate) || currentDate.isAfter(endDate)) {
+            throw new ResourceConflictException("Coupon is expired or not yet valid: " + code);
+        }
+        if (minOrderAmount != null && (orderSubtotal == null || orderSubtotal.compareTo(minOrderAmount) < 0)) {
+            throw new ResourceConflictException("Order subtotal does not meet minimum spend for coupon: " + code);
+        }
+        int currentUsed = usedCount == null ? 0 : usedCount;
+        if (usageLimit != null && currentUsed >= usageLimit) {
+            throw new ResourceConflictException("Coupon usage limit reached: " + code);
+        }
+    }
+
+    public void incrementUsage() {
+        int currentUsed = usedCount == null ? 0 : usedCount;
+        if (usageLimit != null && currentUsed >= usageLimit) {
+            throw new ResourceConflictException("Coupon usage limit reached: " + code);
+        }
+        usedCount = currentUsed + 1;
     }
 }
