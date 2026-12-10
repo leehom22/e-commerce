@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.ecommerce.shopee.common.exception.ResourceConflictException;
 import com.ecommerce.shopee.sales.coupon.entity.Coupon;
 import com.ecommerce.shopee.sales.orderItem.entity.OrderItem;
 import com.ecommerce.shopee.user.address.Address;
@@ -113,6 +114,19 @@ public class Order {
     @PreUpdate
     void preUpdate() {
         updatedAt = LocalDateTime.now();
+    }
+
+    public void transitionTo(OrderStatus nextStatus) {
+        if (nextStatus == null) {
+            throw new IllegalArgumentException("Target order status must not be null");
+        }
+        OrderStatus current = this.status == null ? OrderStatus.PENDING : this.status;
+        if (!current.canTransitionTo(nextStatus)) {
+            throw new ResourceConflictException(
+                    "Invalid order status transition from " + current + " to " + nextStatus
+            );
+        }
+        this.status = nextStatus;
     }
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)

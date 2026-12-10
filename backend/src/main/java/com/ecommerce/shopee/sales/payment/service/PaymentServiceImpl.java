@@ -1,10 +1,12 @@
 package com.ecommerce.shopee.sales.payment.service;
 
 import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ecommerce.shopee.sales.order.entity.Order;
+import com.ecommerce.shopee.sales.order.event.PaymentStatusChangedEvent;
 import com.ecommerce.shopee.sales.order.repository.OrderRepository;
 import com.ecommerce.shopee.sales.payment.Payment;
 import com.ecommerce.shopee.sales.payment.dto.PaymentRequest;
@@ -23,14 +25,17 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentRepository repository;
     private final OrderRepository orderRepository;
     private final PaymentMapper mapper;
+    private final ApplicationEventPublisher eventPublisher;
 
     public PaymentServiceImpl(
             PaymentRepository repository,
             OrderRepository orderRepository,
-            PaymentMapper mapper) {
+            PaymentMapper mapper,
+            ApplicationEventPublisher eventPublisher) {
         this.repository = repository;
         this.orderRepository = orderRepository;
         this.mapper = mapper;
+        this.eventPublisher = eventPublisher;
     }
 
     public PaymentResponse create(PaymentRequest request) {
@@ -55,8 +60,16 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentResponse updateStatus(Long id, PaymentStatusRequest request) {
         Payment payment = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Payment not found: " + id));
+        PaymentStatus previousStatus = payment.getStatus();
         payment.setStatus(request.status());
-        if (request.status() == PaymentStatus.PAID) payment.setPaidAt(LocalDateTime.now());
-        return mapper.toResponse(repository.save(payment));
+        if (request.status() == PaymentStatus.PAID && payment.getPaidAt() == null) {
+            payment.setPaidAt(LocalDateTime.now());
+        }
+        Payment saved = repository.save(payment);
+        if (previousStatus != request.status()) {
+            eventPublisher.publishEvent(
+                    new PaymentStatusChangedEvent(saved.getOrder().getId(), previousStatus, request.status()));
+        }
+        return mapper.toResponse(saved);
     } 
 }

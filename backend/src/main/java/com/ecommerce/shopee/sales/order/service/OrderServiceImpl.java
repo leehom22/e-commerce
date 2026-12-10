@@ -242,7 +242,7 @@ public class OrderServiceImpl implements OrderService {
     public OrderResponse updateStatus(Long id, UpdateOrderStatusRequest request) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + id));
-        order.setStatus(request.status());
+        order.transitionTo(request.status());
         return orderMapper.toResponse(orderRepository.save(order));
     }
 

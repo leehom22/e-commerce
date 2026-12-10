@@ -38,7 +38,9 @@ import com.ecommerce.shopee.sales.coupon.repository.CouponRedemptionRepository;
 import com.ecommerce.shopee.sales.coupon.repository.CouponRepository;
 import com.ecommerce.shopee.sales.order.dto.CreateOrderRequest;
 import com.ecommerce.shopee.sales.order.dto.OrderResponse;
+import com.ecommerce.shopee.sales.order.dto.UpdateOrderStatusRequest;
 import com.ecommerce.shopee.sales.order.entity.Order;
+import com.ecommerce.shopee.sales.order.entity.OrderStatus;
 import com.ecommerce.shopee.sales.order.mapper.OrderMapper;
 import com.ecommerce.shopee.sales.order.repository.OrderRepository;
 import com.ecommerce.shopee.sales.orderItem.dto.OrderItemRequest;
@@ -204,6 +206,17 @@ class OrderServiceImplTest {
 
         assertEquals(3, coupon.getUsedCount());
         verify(inventoryService, never()).deductStock(any(), any());
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
+    void updateStatusRejectsInvalidTransitionFromCancelledToDelivered() {
+        Order cancelledOrder = Order.builder().id(1L).status(OrderStatus.CANCELLED).build();
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(cancelledOrder));
+
+        assertThrows(ResourceConflictException.class,
+                () -> service.updateStatus(1L, new UpdateOrderStatusRequest(OrderStatus.DELIVERED)));
+
         verify(orderRepository, never()).save(any(Order.class));
     }
 
