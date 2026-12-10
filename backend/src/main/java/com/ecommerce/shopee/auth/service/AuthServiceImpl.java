@@ -2,7 +2,6 @@ package com.ecommerce.shopee.auth.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.UUID;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -41,6 +40,7 @@ public class AuthServiceImpl implements AuthService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final JwtService jwtService;
     private final UserMapper userMapper;
+    private final AuthTokenService authTokenService;
 
     @Override
     @Transactional
@@ -89,7 +89,6 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    @Transactional
     public LoginResponse login(LoginRequest request) {
 
         // Find user
@@ -123,41 +122,7 @@ public class AuthServiceImpl implements AuthService {
                     "Invalid email or password");
         }
 
-        // Generate access token
-        String accessToken = jwtService.generateToken(
-                userAccount.getId(),
-                userAccount.getEmail());
-
-        // Generate refresh token
-        String refreshTokenValue = UUID.randomUUID().toString();
-
-        RefreshToken refreshToken = new RefreshToken();
-
-        refreshToken.setUserAccount(userAccount);
-        refreshToken.setToken(refreshTokenValue);
-        refreshToken.setExpiresAt(
-                LocalDateTime.now().plusDays(7));
-
-        refreshTokenRepository.save(refreshToken);
-
-        // Get roles
-        List<String> roles = userRoleRepository
-                .findByUserAccountId(
-                        userAccount.getId())
-                .stream()
-                .map(userRole -> userRole.getRole().getName().name())
-                .toList();
-
-        // Build response
-        LoginResponse response = new LoginResponse();
-
-        response.setAccessToken(accessToken);
-        response.setRefreshToken(refreshTokenValue);
-        response.setUserId(userAccount.getId());
-        response.setEmail(userAccount.getEmail());
-        response.setRoles(roles);
-
-        return response;
+        return authTokenService.issueLoginResponse(userAccount.getId());
     }
 
     // =========================================================
