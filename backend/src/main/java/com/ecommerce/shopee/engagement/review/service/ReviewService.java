@@ -1,6 +1,7 @@
 package com.ecommerce.shopee.engagement.review.service;
 
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import com.ecommerce.shopee.engagement.review.dto.CreateReviewRequest;
 import com.ecommerce.shopee.engagement.review.dto.ReviewResponse;
@@ -10,13 +11,13 @@ public interface ReviewService {
 
     ReviewResponse create(CreateReviewRequest request);
 
-    List<ReviewResponse> getAll();
+    Page<ReviewResponse> getAll(Pageable pageable);
 
     ReviewResponse getById(Long id);
 
-    List<ReviewResponse> getByProduct(Long productId);
+    Page<ReviewResponse> getByProduct(Long productId, Pageable pageable);
 
-    List<ReviewResponse> getByUser(Long userId);
+    Page<ReviewResponse> getByUser(Long userId, Pageable pageable);
 
     ReviewResponse update(Long id, UpdateReviewRequest request);
 

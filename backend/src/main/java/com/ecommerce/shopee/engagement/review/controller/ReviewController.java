@@ -1,7 +1,9 @@
 package com.ecommerce.shopee.engagement.review.controller;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -49,15 +51,17 @@ public class ReviewController {
 
     @GetMapping("/me")
     @Operation(summary = "Get current user's reviews")
-    public List<ReviewResponse> getMyReviews(
-            @AuthenticationPrincipal UserAccount currentUser) {
-        return reviewService.getByUser(currentUser.getId());
+    public Page<ReviewResponse> getMyReviews(
+            @AuthenticationPrincipal UserAccount currentUser,
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return reviewService.getByUser(currentUser.getId(), pageable);
     }
 
     @GetMapping
     @Operation(summary = "Get all reviews")
-    public List<ReviewResponse> getAll() {
-        return reviewService.getAll();
+    public Page<ReviewResponse> getAll(
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return reviewService.getAll(pageable);
     }
 
     @GetMapping("/{id}")
@@ -68,14 +72,18 @@ public class ReviewController {
 
     @GetMapping("/product/{productId}")
     @Operation(summary = "Get reviews for a product")
-    public List<ReviewResponse> getByProduct(@PathVariable Long productId) {
-        return reviewService.getByProduct(productId);
+    public Page<ReviewResponse> getByProduct(
+            @PathVariable Long productId,
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return reviewService.getByProduct(productId, pageable);
     }
 
     @GetMapping("/user/{userId}")
     @Operation(summary = "Get reviews by a user")
-    public List<ReviewResponse> getByUser(@PathVariable Long userId) {
-        return reviewService.getByUser(userId);
+    public Page<ReviewResponse> getByUser(
+            @PathVariable Long userId,
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return reviewService.getByUser(userId, pageable);
     }
 
     @PutMapping("/{id}")

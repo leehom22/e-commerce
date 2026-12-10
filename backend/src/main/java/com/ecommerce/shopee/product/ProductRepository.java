@@ -1,6 +1,5 @@
 package com.ecommerce.shopee.product;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -30,9 +29,4 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     boolean existsByCategory_CategoryId(Long categoryId); 
 
-    // Unpaged versions for backward compatibility
-    List<Product> findByCategory_CategoryId(Long categoryId);
-    List<Product> findByCategory_CategoryIdAndStatus(Long categoryId, String status);
-    List<Product> findBySellerId(Long sellerId);
-    List<Product> findByStatus(String status);
 }

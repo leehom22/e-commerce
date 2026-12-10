@@ -1,14 +1,15 @@
 package com.ecommerce.shopee.engagement.review.repository;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.ecommerce.shopee.engagement.review.Review;
 
 public interface ReviewRepository extends JpaRepository<Review, Long> {
 
-    List<Review> findByProduct_IdOrderByCreatedAtDesc(Long productId);
+    Page<Review> findByProduct_Id(Long productId, Pageable pageable);
 
-    List<Review> findByUser_IdOrderByCreatedAtDesc(Long userId);
+    Page<Review> findByUser_Id(Long userId, Pageable pageable);
+
 }

@@ -1,7 +1,7 @@
 package com.ecommerce.shopee.engagement.review.service;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,10 +52,9 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ReviewResponse> getAll() {
-        return reviewRepository.findAll().stream()
-                .map(reviewMapper::toResponse)
-                .toList();
+    public Page<ReviewResponse> getAll(Pageable pageable) {
+        return reviewRepository.findAll(pageable)
+                .map(reviewMapper::toResponse);
     }
 
     @Override
@@ -66,18 +65,16 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ReviewResponse> getByProduct(Long productId) {
-        return reviewRepository.findByProduct_IdOrderByCreatedAtDesc(productId).stream()
-                .map(reviewMapper::toResponse)
-                .toList();
+    public Page<ReviewResponse> getByProduct(Long productId, Pageable pageable) {
+        return reviewRepository.findByProduct_Id(productId, pageable)
+                .map(reviewMapper::toResponse);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<ReviewResponse> getByUser(Long userId) {
-        return reviewRepository.findByUser_IdOrderByCreatedAtDesc(userId).stream()
-                .map(reviewMapper::toResponse)
-                .toList();
+    public Page<ReviewResponse> getByUser(Long userId, Pageable pageable) {
+        return reviewRepository.findByUser_Id(userId, pageable)
+                .map(reviewMapper::toResponse);
     }
 
     @Override

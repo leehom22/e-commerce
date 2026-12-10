@@ -11,6 +11,8 @@ import com.ecommerce.shopee.sales.orderItem.entity.OrderItem;
 import com.ecommerce.shopee.user.address.Address;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 
+import org.hibernate.annotations.BatchSize;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -130,6 +132,7 @@ public class Order {
     }
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @BatchSize(size = 20)
     @Builder.Default
     private List<OrderItem> items = new ArrayList<>();
 }

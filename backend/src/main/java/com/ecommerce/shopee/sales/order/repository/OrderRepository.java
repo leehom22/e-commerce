@@ -1,6 +1,5 @@
 package com.ecommerce.shopee.sales.order.repository;
 
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -16,21 +15,15 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @EntityGraph(attributePaths = {"items", "items.variant", "address", "user", "coupon"})
     Optional<Order> findWithDetailsById(Long id);
 
-    @EntityGraph(attributePaths = {"items", "items.variant", "address", "user", "coupon"})
+    @EntityGraph(attributePaths = {"address", "user", "coupon"})
     Page<Order> findAll(Pageable pageable);
 
-    @EntityGraph(attributePaths = {"items", "items.variant", "address", "user", "coupon"})
+    @EntityGraph(attributePaths = {"address", "user", "coupon"})
     Page<Order> findByUserId(Long userId, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"items", "items.variant", "address", "user", "coupon"})
+    @EntityGraph(attributePaths = {"address", "user", "coupon"})
     Page<Order> findWithDetailsByUserId(Long userId, Pageable pageable);
 
-    @EntityGraph(attributePaths = {"items", "items.variant", "address", "user", "coupon"})
+    @EntityGraph(attributePaths = {"address", "user", "coupon"})
     Page<Order> findByStatus(OrderStatus status, Pageable pageable);
-
-    // Unpaged queries for backward compatibility
-    List<Order> findByUserId(Long userId);
-    List<Order> findByUserIdOrderByCreatedAtDesc(Long userId);
-    List<Order> findByStatus(OrderStatus status);
-    List<Order> findByStatusOrderByCreatedAtDesc(OrderStatus status);
 }
