@@ -3,6 +3,7 @@ package com.ecommerce.shopee.user.address.service;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.user.address.Address;
@@ -13,8 +14,6 @@ import com.ecommerce.shopee.user.mapper.AddressMapper;
 import com.ecommerce.shopee.user.mapper.UserMapper;
 import com.ecommerce.shopee.user.userProfile.UserProfile;
 import com.ecommerce.shopee.user.userProfile.UserProfileRepository;
-
-import jakarta.transaction.Transactional;
 
 @Service
 public class AddressServiceImpl implements AddressService {
@@ -36,6 +35,7 @@ public class AddressServiceImpl implements AddressService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<AddressResponse> getAllAddresses(Long userId) {
 
         UserProfile userProfile = userProfileRepository
@@ -49,6 +49,7 @@ public class AddressServiceImpl implements AddressService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public AddressResponse getAddressById(
             Long userId,
             Long addressId) {

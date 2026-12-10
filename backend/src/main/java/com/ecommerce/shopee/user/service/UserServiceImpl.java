@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.user.dto.user.CreateUserRequest;
@@ -16,8 +17,6 @@ import com.ecommerce.shopee.user.userAccount.UserAccount;
 import com.ecommerce.shopee.user.userAccount.UserAccountRepository;
 import com.ecommerce.shopee.user.userProfile.UserProfile;
 import com.ecommerce.shopee.user.userProfile.UserProfileRepository;
-
-import jakarta.transaction.Transactional;
 
 @Service
 @Transactional
@@ -44,11 +43,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<UserResponse> getAllUsers() {
         return userAccountRepository.findAll().stream().map(userMapper::toResponse).toList();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public UserResponse getUserById(Long userId) {
         UserAccount userAccount = userAccountRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User account not found"));
