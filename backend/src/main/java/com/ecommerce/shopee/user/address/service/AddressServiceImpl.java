@@ -113,24 +113,16 @@ public class AddressServiceImpl implements AddressService {
             Long addressId) {
         Long userProfileId = getUserProfileId(userId);
 
-        Address selectedAddress = addressRepository
+        addressRepository.findByIdAndUserProfileId(addressId, userProfileId)
+                .orElseThrow(() -> new ResourceNotFoundException("Address not found"));
+
+        addressRepository.setDefaultAddressForUserProfile(userProfileId, addressId);
+
+        Address updatedAddress = addressRepository
                 .findByIdAndUserProfileId(addressId, userProfileId)
                 .orElseThrow(() -> new ResourceNotFoundException("Address not found"));
 
-        // Get all address belonging to this user
-        List<Address> addresses = addressRepository.findByUserProfileId(userProfileId);
-
-        // Remove default status from all address
-        for (Address address : addresses) {
-            address.setDefaultAddress(false);
-        }
-
-        // Set selected address as default
-        selectedAddress.setDefaultAddress(true);
-
-        addressRepository.saveAll(addresses);
-
-        return addressMapper.toAddressResponse(selectedAddress);
+        return addressMapper.toAddressResponse(updatedAddress);
     }
 
     @Override

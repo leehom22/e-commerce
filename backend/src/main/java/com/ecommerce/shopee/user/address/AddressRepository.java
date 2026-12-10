@@ -1,15 +1,22 @@
 package com.ecommerce.shopee.user.address;
 
-import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface AddressRepository extends JpaRepository<Address,Long> {
-    //** Continue to define custom repository */
-    List<Address> findByUserProfileId(Long userProfileId);
     Optional<Address> findByIdAndUserProfileId(
         Long addressId,
         Long userProfileId
     );
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE Address a SET a.defaultAddress = CASE WHEN a.id = :selectedId THEN true ELSE false END "
+            + "WHERE a.userProfile.id = :profileId")
+    int setDefaultAddressForUserProfile(
+            @Param("profileId") Long profileId,
+            @Param("selectedId") Long selectedId);
 }
