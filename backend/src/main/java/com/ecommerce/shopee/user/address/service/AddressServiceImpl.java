@@ -53,7 +53,7 @@ public class AddressServiceImpl implements AddressService {
             Long userId,
             Long addressId) {
         Address address = addressRepository
-                .findByIdAndUserProfileId(addressId, getUserProfileId(userId))
+                .findByIdAndUserProfile_UserAccount_Id(addressId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Address not found"));
 
         return addressMapper.toAddressResponse(address);
@@ -65,10 +65,8 @@ public class AddressServiceImpl implements AddressService {
             Long userId,
             Long addressId,
             UpdateAddressRequest request) {
-        Long userProfileId = getUserProfileId(userId);
-
         Address address = addressRepository
-                .findByIdAndUserProfileId(addressId, userProfileId)
+                .findByIdAndUserProfile_UserAccount_Id(addressId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Address not found"));
 
         address.setReceiverName(request.getReceiverName());
@@ -110,15 +108,13 @@ public class AddressServiceImpl implements AddressService {
     public AddressResponse setDefaultAddress(
             Long userId,
             Long addressId) {
-        Long userProfileId = getUserProfileId(userId);
-
-        addressRepository.findByIdAndUserProfileId(addressId, userProfileId)
+        addressRepository.findByIdAndUserProfile_UserAccount_Id(addressId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Address not found"));
 
-        addressRepository.setDefaultAddressForUserProfile(userProfileId, addressId);
+        addressRepository.setDefaultAddressForUser(userId, addressId);
 
         Address updatedAddress = addressRepository
-                .findByIdAndUserProfileId(addressId, userProfileId)
+                .findByIdAndUserProfile_UserAccount_Id(addressId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Address not found"));
 
         return addressMapper.toAddressResponse(updatedAddress);
@@ -129,21 +125,11 @@ public class AddressServiceImpl implements AddressService {
     public void deleteAddress(
             Long userId,
             Long addressId) {
-        Long userProfileId = getUserProfileId(userId);
-
         Address address = addressRepository
-                .findByIdAndUserProfileId(addressId, userProfileId)
+                .findByIdAndUserProfile_UserAccount_Id(addressId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Address not found"));
 
         addressRepository.delete(address);
-    }
-
-    private Long getUserProfileId(Long userId) {
-        UserProfile userProfile = userProfileRepository
-                .findByUserAccountId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User profile not found"));
-
-        return userProfile.getId();
     }
 
 }
