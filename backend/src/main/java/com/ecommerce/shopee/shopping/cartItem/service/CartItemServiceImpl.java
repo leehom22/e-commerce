@@ -52,13 +52,7 @@ public class CartItemServiceImpl implements CartItemService {
                             )            
                     );
         
-        ProductVariant variant = variantRepository.findById(
-                request.getVariantId()
-        ).orElseThrow(() ->
-                new ResourceNotFoundException(
-                        "Product variant not found with id: "
-                                + request.getVariantId()
-        ));
+        ProductVariant variant = variantRepository.getReferenceById(request.getVariantId());
 
         // If the variant is already in the cart,
         // increase its quantity.

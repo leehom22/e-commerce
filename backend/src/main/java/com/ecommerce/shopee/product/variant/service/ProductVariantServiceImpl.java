@@ -49,15 +49,7 @@ public class ProductVariantServiceImpl implements ProductVariantService {
             );
         }
 
-        // Find the product
-        Product product = productRepository.findById(
-                request.getProductId()
-        ).orElseThrow(() ->
-                new ResourceNotFoundException(
-                        "Product not found with id: "
-                                + request.getProductId()
-                )
-        );
+        Product product = productRepository.getReferenceById(request.getProductId());
 
         // Convert DTO -> Entity
         ProductVariant variant =
