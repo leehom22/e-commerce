@@ -16,6 +16,7 @@ import com.ecommerce.shopee.user.userProfile.UserProfile;
 import com.ecommerce.shopee.user.userProfile.UserProfileRepository;
 
 @Service
+@Transactional(readOnly = true)
 public class AddressServiceImpl implements AddressService {
 
     private final UserProfileRepository userProfileRepository;
@@ -35,7 +36,6 @@ public class AddressServiceImpl implements AddressService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<AddressResponse> getAllAddresses(Long userId) {
 
         UserProfile userProfile = userProfileRepository
@@ -49,7 +49,6 @@ public class AddressServiceImpl implements AddressService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public AddressResponse getAddressById(
             Long userId,
             Long addressId) {
