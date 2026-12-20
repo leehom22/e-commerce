@@ -43,6 +43,7 @@ public class UserController {
     // Get users with a specific id
     @Operation(summary = "Get user by ID", description = "Retrieves a user by their ID")
     @GetMapping("/{userId}/profile")
+    @PreAuthorize("hasRole('ADMIN') or #userId == principal.id")
     public ResponseEntity<UserResponse> getUsersById(@PathVariable Long userId) {
 
         UserResponse users = userService.getUserById(userId);
@@ -75,6 +76,7 @@ public class UserController {
     // Delete user account + user profile
     @Operation(summary = "Delete a user", description = "Deletes a user account and profile by their ID")
     @DeleteMapping("/{userId}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<String> deleteUser(
             @PathVariable Long userId,
             @AuthenticationPrincipal UserAccount currentUser) {
@@ -87,6 +89,7 @@ public class UserController {
     // Update user account
     @Operation(summary = "Update user account", description = "Updates the account information of a user")
     @PatchMapping("/{userId}/account")
+    @PreAuthorize("hasRole('ADMIN') or #userId == principal.id")
     public ResponseEntity<UserResponse> updateUserAccount(
             @RequestBody UpdateUserAccountRequest request,
             @PathVariable Long userId,
@@ -104,6 +107,7 @@ public class UserController {
     // Update user profile
     @Operation(summary = "Update user profile", description = "Updates the profile information of a user")
     @PatchMapping("/{userId}/profile")
+    @PreAuthorize("hasRole('ADMIN') or #userId == principal.id")
     public ResponseEntity<UserResponse> updateUserProfile(
             @RequestBody UpdateUserProfileRequest request,
             @PathVariable Long userId,

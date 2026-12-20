@@ -7,6 +7,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -59,12 +60,14 @@ public class OrderController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get order by ID")
+    @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
     public OrderResponse getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
     @GetMapping("/user/{userId}")
     @Operation(summary = "Get order by user ID")
+    @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
     public Page<OrderResponse> getByUser(
             @PathVariable Long userId,
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
@@ -73,6 +76,7 @@ public class OrderController {
 
     @GetMapping 
     @Operation(summary = "Get orders by status")
+    @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
     public Page<OrderResponse> getByStatus(
             @RequestParam(required = false) OrderStatus status,
             @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
@@ -81,6 +85,7 @@ public class OrderController {
 
     @PatchMapping("/{id}/status")
     @Operation(summary = "Update order status")
+    @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
     public OrderResponse updateStatus(
             @PathVariable Long id,
             @RequestParam OrderStatus status,
@@ -90,6 +95,7 @@ public class OrderController {
 
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete an order")
+    @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(
             @PathVariable Long id,

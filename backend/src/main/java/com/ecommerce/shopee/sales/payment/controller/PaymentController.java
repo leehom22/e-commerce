@@ -12,6 +12,7 @@ import com.ecommerce.shopee.sales.payment.dto.PaymentStatusRequest;
 import com.ecommerce.shopee.sales.payment.service.PaymentService;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 import java.util.List;
 
@@ -34,12 +35,15 @@ public class PaymentController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
     public PaymentResponse getById(@PathVariable Long id) { return service.getById(id); }
 
     @GetMapping("/order/{orderId}")
+    @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
     public List<PaymentResponse> getByOrder(@PathVariable Long orderId) { return service.getByOrder(orderId); }
 
     @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('SELLER', 'ADMIN')")
     public PaymentResponse updateStatus(
             @PathVariable Long id,
             @Valid @RequestBody PaymentStatusRequest request,
