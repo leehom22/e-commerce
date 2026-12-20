@@ -132,6 +132,8 @@ public class OrderServiceImpl implements OrderService {
                     );
                 }
                 item.setVariant(variant);
+                item.setPrice(variant.getPrice());
+                item.setDiscount(BigDecimal.ZERO);
 
                 // Snapshot product & variant details
                 item.setProductName(variant.getProduct().getName());
@@ -150,7 +152,7 @@ public class OrderServiceImpl implements OrderService {
                 item.setImageUrl(primaryImageByProductId.get(variant.getProduct().getId()));
 
                 item.setTotalPrice(
-                    item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()))
+                    variant.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()))
                 );
                 return item;
             }
@@ -161,6 +163,8 @@ public class OrderServiceImpl implements OrderService {
             .map(OrderItem::getTotalPrice)
             .reduce(BigDecimal.ZERO, BigDecimal::add)
         );
+        order.setShippingFee(BigDecimal.ZERO);
+        order.setTax(BigDecimal.ZERO);
         order.setTotalPrice(
             order.getSubtotal()
                 .add(order.getShippingFee())
