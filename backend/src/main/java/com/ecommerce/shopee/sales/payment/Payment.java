@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import com.ecommerce.shopee.sales.order.entity.Order;
 import com.ecommerce.shopee.sales.payment.dto.PaymentMethod;
 import com.ecommerce.shopee.sales.payment.dto.PaymentStatus;
+import com.ecommerce.shopee.common.exception.ResourceConflictException;
 
 @Entity
 @Table(name = "payments", indexes = {
@@ -43,6 +44,27 @@ public class Payment {
 
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal amount;
+
+    public void transitionTo(PaymentStatus nextStatus) {
+        if (nextStatus == null || !canTransitionTo(nextStatus)) {
+            throw new ResourceConflictException(
+                    "Invalid payment status transition from " + status + " to " + nextStatus);
+        }
+        status = nextStatus;
+        if (nextStatus == PaymentStatus.PAID && paidAt == null) {
+            paidAt = LocalDateTime.now();
+        }
+    }
+
+    private boolean canTransitionTo(PaymentStatus nextStatus) {
+        return switch (status) {
+            case PENDING -> nextStatus == PaymentStatus.PAID
+                    || nextStatus == PaymentStatus.FAILED
+                    || nextStatus == PaymentStatus.CANCELLED;
+            case PAID -> nextStatus == PaymentStatus.REFUNDED;
+            case FAILED, REFUNDED, CANCELLED -> false;
+        };
+    }
 
     @PrePersist
     void prePersist() {

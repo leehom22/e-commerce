@@ -1,6 +1,7 @@
 package com.ecommerce.shopee.sales.payment.service;
 
 import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
+import com.ecommerce.shopee.common.exception.ResourceConflictException;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,7 +17,6 @@ import com.ecommerce.shopee.sales.payment.dto.PaymentStatusRequest;
 import com.ecommerce.shopee.sales.payment.mapper.PaymentMapper;
 import com.ecommerce.shopee.sales.payment.repository.PaymentRepository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -60,15 +60,15 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentResponse updateStatus(Long id, PaymentStatusRequest request) {
         Payment payment = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Payment not found: " + id));
-        PaymentStatus previousStatus = payment.getStatus();
-        payment.setStatus(request.status());
-        if (request.status() == PaymentStatus.PAID && payment.getPaidAt() == null) {
-            payment.setPaidAt(LocalDateTime.now());
+        if (request.status() == PaymentStatus.PAID) {
+            throw new ResourceConflictException("Payment can only be marked paid by verified gateway confirmation");
         }
+        PaymentStatus previousStatus = payment.getStatus();
+        payment.transitionTo(request.status());
         Payment saved = repository.save(payment);
         if (previousStatus != request.status()) {
             eventPublisher.publishEvent(
-                    new PaymentStatusChangedEvent(saved.getOrder().getId(), previousStatus, request.status()));
+                    new PaymentStatusChangedEvent(saved.getOrder().getId(), previousStatus, saved.getStatus()));
         }
         return mapper.toResponse(saved);
     } 
