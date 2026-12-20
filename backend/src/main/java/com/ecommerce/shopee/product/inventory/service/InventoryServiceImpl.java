@@ -1,6 +1,7 @@
 package com.ecommerce.shopee.product.inventory.service;
 
 import com.ecommerce.shopee.common.exception.InsufficientStockException;
+import com.ecommerce.shopee.common.exception.ResourceConflictException;
 import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.product.inventory.Inventory;
 import com.ecommerce.shopee.product.inventory.InventoryRepository;
@@ -107,18 +108,21 @@ public class InventoryServiceImpl implements InventoryService {
                         "Inventory not found with id: " + id
                 ));
 
-        // Find product variant
-        ProductVariant variant = productVariantRepository
-                .findById(request.getVariantId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Product variant not found with id: " + request.getVariantId()
-                ));
+        if (!existing.getVariant().getId().equals(request.getVariantId())) {
+            throw new ResourceConflictException("Inventory cannot be reassigned to another product variant");
+        }
+        if (request.getStockQuantity() == null || request.getStockQuantity() < 0) {
+            throw new IllegalArgumentException("Stock quantity must be zero or greater");
+        }
+        if (request.getReservedQuantity() == null || request.getReservedQuantity() < 0) {
+            throw new IllegalArgumentException("Reserved quantity must be zero or greater");
+        }
+        if (request.getReservedQuantity() > request.getStockQuantity()) {
+            throw new ResourceConflictException("Reserved quantity cannot exceed stock quantity");
+        }
 
-        // Update existing entity using MapStruct
+        // General inventory edits may set quantities, but must preserve inventory invariants.
         inventoryMapper.updateEntity(request, existing);
-
-        // Set relationship
-        existing.setVariant(variant);
 
         // Save updated entity
         Inventory updatedInventory = inventoryRepository.save(existing);
