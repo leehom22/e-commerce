@@ -21,4 +21,13 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long>{
             @Param("variantId") Long variantId,
             @Param("quantity") Integer quantity,
             @Param("updatedAt") LocalDateTime updatedAt);
+
+    @Modifying
+    @Query("UPDATE Inventory i SET i.stockQuantity = i.stockQuantity + :quantity, " +
+           "i.updatedAt = :updatedAt, i.version = i.version + 1 " +
+           "WHERE i.variant.id = :variantId")
+    int restoreStock(
+            @Param("variantId") Long variantId,
+            @Param("quantity") Integer quantity,
+            @Param("updatedAt") LocalDateTime updatedAt);
 }

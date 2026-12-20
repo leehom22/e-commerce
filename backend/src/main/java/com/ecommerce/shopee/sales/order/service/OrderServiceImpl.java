@@ -244,10 +244,35 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public OrderResponse updateStatus(Long id, UpdateOrderStatusRequest request) {
-        Order order = orderRepository.findById(id)
+        Order order = orderRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + id));
+        OrderStatus previousStatus = order.getStatus();
         order.transitionTo(request.status());
+        if (previousStatus == OrderStatus.PENDING && request.status() == OrderStatus.CANCELLED) {
+            restoreOrderStock(order);
+        }
         return orderMapper.toResponse(orderRepository.save(order));
+    }
+
+    public void cancelPendingOrderAfterPaymentFailure(Long orderId) {
+        Order order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
+        if (order.getStatus() != OrderStatus.PENDING) {
+            return;
+        }
+        order.transitionTo(OrderStatus.CANCELLED);
+        restoreOrderStock(order);
+        orderRepository.save(order);
+    }
+
+    private void restoreOrderStock(Order order) {
+        Map<Long, Integer> quantitiesByVariant = new TreeMap<>();
+        for (OrderItem item : order.getItems()) {
+            quantitiesByVariant.merge(item.getVariant().getId(), item.getQuantity(), Integer::sum);
+        }
+        for (Map.Entry<Long, Integer> entry : quantitiesByVariant.entrySet()) {
+            inventoryService.restoreStock(entry.getKey(), entry.getValue());
+        }
     }
 
     @Override

@@ -7,6 +7,7 @@ import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.sales.order.entity.Order;
 import com.ecommerce.shopee.sales.order.entity.OrderStatus;
 import com.ecommerce.shopee.sales.order.repository.OrderRepository;
+import com.ecommerce.shopee.sales.order.service.OrderServiceImpl;
 import com.ecommerce.shopee.sales.payment.dto.PaymentStatus;
 import com.ecommerce.shopee.sales.shipment.dto.ShipmentStatus;
 
@@ -14,14 +15,18 @@ import com.ecommerce.shopee.sales.shipment.dto.ShipmentStatus;
 public class OrderLifecycleEventListener {
 
     private final OrderRepository orderRepository;
+    private final OrderServiceImpl orderService;
 
-    public OrderLifecycleEventListener(OrderRepository orderRepository) {
+    public OrderLifecycleEventListener(OrderRepository orderRepository, OrderServiceImpl orderService) {
         this.orderRepository = orderRepository;
+        this.orderService = orderService;
     }
 
     @EventListener
     public void onPaymentStatusChanged(PaymentStatusChangedEvent event) {
-        if (event.newStatus() == PaymentStatus.PAID) {
+        if (event.newStatus() == PaymentStatus.FAILED) {
+            orderService.cancelPendingOrderAfterPaymentFailure(event.orderId());
+        } else if (event.newStatus() == PaymentStatus.PAID) {
             Order order = loadOrder(event.orderId());
             if (order.getStatus() != OrderStatus.PAID) {
                 order.transitionTo(OrderStatus.PAID);
