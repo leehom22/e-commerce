@@ -143,6 +143,17 @@ public class InventoryServiceImpl implements InventoryService {
     }
 
     @Override
+    public void restoreStock(Long variantId, Integer quantity) {
+        if (quantity == null || quantity <= 0) {
+            throw new IllegalArgumentException("Restoration quantity must be positive");
+        }
+        int updated = inventoryRepository.restoreStock(variantId, quantity, LocalDateTime.now());
+        if (updated == 0) {
+            throw new ResourceNotFoundException("Inventory not found for variant: " + variantId);
+        }
+    }
+
+    @Override
     public void deleteInventory(Long id) {
 
         Inventory existing = inventoryRepository.findById(id)
