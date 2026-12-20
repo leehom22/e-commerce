@@ -82,16 +82,16 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override 
-    public OrderResponse create(CreateOrderRequest request) {
+    public OrderResponse create(CreateOrderRequest request, Long authenticatedUserId) {
         Order order = orderMapper.toEntity(request);
 
-        // Fetch user
-        UserAccount user = userAccountRepository.findById(request.userId())
-                .orElseThrow(()-> new ResourceNotFoundException("User not found with id: " + request.userId()));
+        // Use the authenticated identity; the userId in the request is untrusted.
+        UserAccount user = userAccountRepository.findById(authenticatedUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + authenticatedUserId));
         order.setUser(user);
 
-        // Fetch address & snapshot recipient shipping information
-        Address address = addressRepository.findById(request.addressId())
+        // Only allow shipping to an address owned by the authenticated user.
+        Address address = addressRepository.findByIdAndUserProfile_UserAccount_Id(request.addressId(), authenticatedUserId)
                 .orElseThrow(() -> new ResourceNotFoundException("Address not found with id: " + request.addressId()));
         order.setAddress(address);
         order.setReceiverName(address.getReceiverName());

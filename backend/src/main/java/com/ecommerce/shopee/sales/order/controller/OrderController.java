@@ -44,12 +44,9 @@ public class OrderController {
     public ResponseEntity<OrderResponse> create(
             @Valid @RequestBody CreateOrderRequest request,
             @AuthenticationPrincipal UserAccount currentUser) {
-        CreateOrderRequest orderRequest = request.userId() == null || !request.userId().equals(currentUser.getId())
-                ? new CreateOrderRequest(currentUser.getId(), request.addressId(), request.couponId(), request.shippingFee(), request.tax(), request.items())
-                : request;
         return ResponseEntity.
             status(HttpStatus.CREATED).
-            body(service.create(orderRequest));
+            body(service.create(request, currentUser.getId()));
     }
 
     @GetMapping("/me")

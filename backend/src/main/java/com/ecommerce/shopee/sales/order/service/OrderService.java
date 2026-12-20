@@ -9,7 +9,7 @@ import com.ecommerce.shopee.sales.order.dto.UpdateOrderStatusRequest;
 import com.ecommerce.shopee.sales.order.entity.OrderStatus;
 
 public interface OrderService {
-    OrderResponse create(CreateOrderRequest request);
+    OrderResponse create(CreateOrderRequest request, Long authenticatedUserId);
     OrderResponse getById(Long id);
     Page<OrderResponse> getByUser(Long userId, Pageable pageable);
     Page<OrderResponse> getAll(Pageable pageable);

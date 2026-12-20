@@ -101,7 +101,7 @@ class OrderServiceImplTest {
         OrderResponse expected = new OrderResponse();
         when(orderMapper.toResponse(any(Order.class))).thenReturn(expected);
 
-        OrderResponse actual = service.create(request);
+        OrderResponse actual = service.create(request, 1L);
 
         assertEquals(expected, actual);
         InOrder inOrder = inOrder(inventoryService, orderRepository);
@@ -119,7 +119,7 @@ class OrderServiceImplTest {
         CreateOrderRequest request = buildRequest(itemRequest(10L, 1), itemRequest(99L, 1));
         stubOrderDependencies(10L);
 
-        assertThrows(ResourceNotFoundException.class, () -> service.create(request));
+        assertThrows(ResourceNotFoundException.class, () -> service.create(request, 1L));
 
         verify(inventoryService, never()).deductStock(any(), any());
         verify(orderRepository, never()).save(any(Order.class));
@@ -132,7 +132,7 @@ class OrderServiceImplTest {
         doThrow(new InsufficientStockException("Insufficient stock for variant: 10"))
                 .when(inventoryService).deductStock(10L, 4);
 
-        assertThrows(InsufficientStockException.class, () -> service.create(request));
+        assertThrows(InsufficientStockException.class, () -> service.create(request, 1L));
 
         verify(orderRepository, never()).save(any(Order.class));
     }
@@ -166,7 +166,7 @@ class OrderServiceImplTest {
         OrderResponse expected = new OrderResponse();
         when(orderMapper.toResponse(any(Order.class))).thenReturn(expected);
 
-        OrderResponse actual = service.create(request);
+        OrderResponse actual = service.create(request, 1L);
 
         assertEquals(expected, actual);
         assertEquals(4, coupon.getUsedCount());
@@ -202,7 +202,7 @@ class OrderServiceImplTest {
         when(couponRepository.findByIdForUpdate(55L)).thenReturn(Optional.of(coupon));
         when(couponRedemptionRepository.existsByCoupon_IdAndUser_Id(55L, 1L)).thenReturn(false);
 
-        assertThrows(ResourceConflictException.class, () -> service.create(request));
+        assertThrows(ResourceConflictException.class, () -> service.create(request, 1L));
 
         assertEquals(3, coupon.getUsedCount());
         verify(inventoryService, never()).deductStock(any(), any());
@@ -256,7 +256,7 @@ class OrderServiceImplTest {
         address.setAddressLine1("123 Main St");
         address.setCity("KL");
         address.setPostcode("50000");
-        when(addressRepository.findById(2L)).thenReturn(Optional.of(address));
+        when(addressRepository.findByIdAndUserProfile_UserAccount_Id(2L, 1L)).thenReturn(Optional.of(address));
 
         when(orderItemMapper.toEntity(any(OrderItemRequest.class))).thenAnswer(inv -> {
             OrderItemRequest req = inv.getArgument(0);
