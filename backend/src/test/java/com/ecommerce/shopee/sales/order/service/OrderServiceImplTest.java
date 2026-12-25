@@ -212,12 +212,48 @@ class OrderServiceImplTest {
     @Test
     void updateStatusRejectsInvalidTransitionFromCancelledToDelivered() {
         Order cancelledOrder = Order.builder().id(1L).status(OrderStatus.CANCELLED).build();
-        when(orderRepository.findById(1L)).thenReturn(Optional.of(cancelledOrder));
+        when(orderRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(cancelledOrder));
 
         assertThrows(ResourceConflictException.class,
                 () -> service.updateStatus(1L, new UpdateOrderStatusRequest(OrderStatus.DELIVERED)));
 
         verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
+    void cancellingPendingOrderRestoresAggregatedStock() {
+        Order pendingOrder = orderWithItems(OrderStatus.PENDING, 2, 3);
+        when(orderRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(pendingOrder));
+        when(orderMapper.toResponse(any(Order.class))).thenReturn(new OrderResponse());
+
+        service.updateStatus(1L, new UpdateOrderStatusRequest(OrderStatus.CANCELLED));
+
+        verify(inventoryService).restoreStock(10L, 5);
+        assertEquals(OrderStatus.CANCELLED, pendingOrder.getStatus());
+    }
+
+    @Test
+    void paymentFailureRestoresStockOnlyWhileOrderIsPending() {
+        Order pendingOrder = orderWithItems(OrderStatus.PENDING, 2, 3);
+        when(orderRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(pendingOrder));
+
+        service.cancelPendingOrderAfterPaymentFailure(1L);
+        service.cancelPendingOrderAfterPaymentFailure(1L);
+
+        verify(inventoryService).restoreStock(10L, 5);
+        assertEquals(OrderStatus.CANCELLED, pendingOrder.getStatus());
+    }
+
+    private Order orderWithItems(OrderStatus status, int quantity1, int quantity2) {
+        ProductVariant variant = new ProductVariant();
+        variant.setId(10L);
+        OrderItem first = new OrderItem();
+        first.setVariant(variant);
+        first.setQuantity(quantity1);
+        OrderItem second = new OrderItem();
+        second.setVariant(variant);
+        second.setQuantity(quantity2);
+        return Order.builder().id(1L).status(status).items(List.of(first, second)).build();
     }
 
     private CreateOrderRequest buildRequest(OrderItemRequest... items) {

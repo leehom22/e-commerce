@@ -1,6 +1,7 @@
 package com.ecommerce.shopee.product.inventory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
 import java.util.concurrent.CountDownLatch;
@@ -54,6 +55,22 @@ class InventoryConcurrencyIntegrationTest extends MySqlIntegrationTestSupport {
         Integer remainingStock = transactions.execute(status -> inventoryRepository.findByVariant_Id(variantId)
                 .orElseThrow().getStockQuantity());
         assertEquals(0, remainingStock);
+    }
+
+    @Test
+    void stockDeductionRollsBackWhenOrderPersistenceFails() {
+        Long variantId = createVariantWithStock(3, 0);
+        TransactionTemplate transactions = new TransactionTemplate(transactionManager);
+
+        assertThrows(IllegalStateException.class, () -> transactions.execute(status -> {
+            int updated = inventoryRepository.deductStock(variantId, 2, java.time.LocalDateTime.now());
+            assertEquals(1, updated);
+            throw new IllegalStateException("Simulated order persistence failure");
+        }));
+
+        Integer remainingStock = transactions.execute(status -> inventoryRepository.findByVariant_Id(variantId)
+                .orElseThrow().getStockQuantity());
+        assertEquals(3, remainingStock);
     }
 
     private int attemptDeduction(
