@@ -82,7 +82,7 @@ Current `AuditAction` values:
 - `STATUS_CHANGE`
 
 Important:
-- `user_id` is stored as a scalar `Long`, not a JPA relationship.
+- `user_id` is an intentional nullable scalar actor snapshot, not a foreign key. Audit rows remain intact and retain the actor ID if the account is removed.
 - The migration does not define a foreign key to `user_account`.
 
 Indexes:

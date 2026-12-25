@@ -84,7 +84,7 @@ Relationships:
 
 Design note:
 - `product_name`, `variant_name`, `sku`, `image_url` and `seller_id` preserve order-time information.
-- `seller_id` is a scalar `Long`, not a JPA relationship.
+- `seller_id` is an intentional scalar snapshot without a foreign key. Historical order attribution remains available if the seller account is later removed.
 
 Indexes:
 - `idx_order_item_order_id`

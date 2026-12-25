@@ -61,7 +61,7 @@ public class ProductServiceImpl implements ProductService {
                         ));
 
         product.setCategory(category);
-        product.setSellerId(sellerId);
+        product.setSeller(seller);
 
         Product savedProduct = productRepository.save(product);
 
@@ -102,7 +102,7 @@ public class ProductServiceImpl implements ProductService {
         UserAccount user = userAccountRepository.findById(currentUserId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + currentUserId));
 
-        if (product.getSellerId() != null && !product.getSellerId().equals(currentUserId) && !user.hasRole(RoleType.ADMIN)) {
+        if (product.getSeller() != null && !product.getSeller().getId().equals(currentUserId) && !user.hasRole(RoleType.ADMIN)) {
             throw new RuntimeException("You do not have permission to modify this product");
         }
 
@@ -124,7 +124,7 @@ public class ProductServiceImpl implements ProductService {
         UserAccount user = userAccountRepository.findById(currentUserId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + currentUserId));
 
-        if (product.getSellerId() != null && !product.getSellerId().equals(currentUserId) && !user.hasRole(RoleType.ADMIN)) {
+        if (product.getSeller() != null && !product.getSeller().getId().equals(currentUserId) && !user.hasRole(RoleType.ADMIN)) {
             throw new RuntimeException("You do not have permission to delete this product");
         }
 

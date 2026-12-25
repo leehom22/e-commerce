@@ -309,7 +309,9 @@ class OrderServiceImplTest {
             Product product = new Product();
             product.setId(100L + variantId);
             product.setName("Product " + variantId);
-            product.setSellerId(7L);
+            UserAccount seller = new UserAccount();
+            seller.setId(7L);
+            product.setSeller(seller);
 
             ProductVariant variant = new ProductVariant();
             variant.setId(variantId);

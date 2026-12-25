@@ -80,6 +80,7 @@ See [2.7 Engagement and Auditing](ARCH_engagement_auditing.md).
 | `user_account` | `refresh_token` | One-to-many | `refresh_token.user_id` |
 | `categories` | `categories` | Self-referencing | `categories.parent_id` |
 | `categories` | `products` | One-to-many | `products.category_id` |
+| `user_account` | `products` | One-to-many (optional seller) | `products.seller_id` |
 | `products` | `product_variants` | One-to-many | `product_variants.product_id` |
 | `products` | `product_image` | One-to-many | `product_image.product_id` |
 | `product_variants` | `inventory` | One-to-one | `inventory.variant_id` |
@@ -312,25 +313,23 @@ However, changing the order of constants in `ShipmentStatus` could change the in
 
 Consider standardizing enum persistence using `EnumType.STRING` and adding a corresponding migration if string persistence is preferred.
 
-### 8.2 Product seller ID is not a foreign key
+### 8.2 Product seller ID is an ownership relationship
 
-`products.seller_id` is currently represented by:
+`products.seller_id` is represented as an optional `UserAccount` relationship:
 
 ```java
-private Long sellerId;
+private UserAccount seller;
 ```
 
-There is an index on this column, but the migration does not declare a foreign key.
-
-This means database-level referential integrity is not enforced for the seller reference.
+Migration V8 adds `fk_products_seller` with `ON DELETE RESTRICT`. A seller account cannot be hard-deleted while it owns products; those products must first be reassigned or removed.
 
 ### 8.3 Order-item seller ID is a snapshot
 
-`order_items.seller_id` is also represented as a scalar `Long`.
+`order_items.seller_id` is represented as a scalar `Long`.
 
 It was introduced in V5 to support the seller information associated with an order item.
 
-The migration does not declare a foreign key for this field.
+It is an order-time snapshot and intentionally has no foreign key, so historical attribution survives seller account changes or removal.
 
 ### 8.4 Audit user ID is a scalar reference
 
@@ -338,7 +337,7 @@ The migration does not declare a foreign key for this field.
 
 There is no declared foreign key to `user_account`.
 
-This may be intentional for preserving historical audit records independently of account lifecycle.
+It is intentionally not a foreign key so audit history survives account deletion and preserves the original numeric actor ID.
 
 ### 8.5 Order shipping information is duplicated intentionally
 

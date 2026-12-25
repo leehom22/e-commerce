@@ -15,12 +15,14 @@ import com.ecommerce.shopee.product.dto.UpdateProductRequest;
 public interface ProductMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "category", ignore = true)
+    @Mapping(target = "seller", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     Product toEntity(CreateProductRequest request);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "category", ignore = true)
+    @Mapping(target = "seller", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     void updateEntity(
@@ -32,6 +34,7 @@ public interface ProductMapper {
         target = "categoryId",
         source = "category.categoryId"
     )
+    @Mapping(target = "sellerId", source = "seller.id")
     ProductResponse toResponse(Product product);
 
     List<ProductResponse> toResponseList(List<Product> products);

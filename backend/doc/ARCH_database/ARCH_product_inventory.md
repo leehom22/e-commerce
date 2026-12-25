@@ -26,7 +26,7 @@ Purpose: Stores product-level information.
 |---|---|---|---|---|
 | `id` | `id` | Long | BIGINT | PK, AUTO_INCREMENT |
 | `category_id` | `category` | Category | BIGINT | FK, NOT NULL |
-| `seller_id` | `sellerId` | Long | BIGINT | Nullable |
+| `seller_id` | `seller` | UserAccount | BIGINT | Nullable, FK to `user_account.id`, delete restricted |
 | `name` | `name` | String | VARCHAR(255) | NOT NULL |
 | `description` | `description` | String | TEXT | Nullable |
 | `brand` | `brand` | String | VARCHAR(255) | Nullable |
@@ -36,12 +36,13 @@ Purpose: Stores product-level information.
 
 Relationships:
 - Many-to-one with `categories`.
+- Optional many-to-one with the owning seller's `user_account`.
 - One-to-many with `product_variants`.
 - One-to-many with `product_image`.
 
-Important note:
-- `seller_id` is currently stored as a scalar `Long`, rather than a JPA relationship.
-- The checked-in migrations do not define a foreign key for `seller_id`.
+Integrity note:
+- `seller_id` is an ownership relationship and is mapped to `UserAccount`.
+- V8 adds `fk_products_seller`; deleting an account that still owns products is restricted. Reassign or remove those products before hard deletion.
 
 Indexes:
 - `idx_product_seller`

@@ -3,11 +3,13 @@ package com.ecommerce.shopee.product;
 import java.time.LocalDateTime;
 
 import com.ecommerce.shopee.product.category.Category;
+import com.ecommerce.shopee.user.userAccount.UserAccount;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -39,9 +41,9 @@ public class Product {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
-    // Keep this as Long unless your User entity/package is already defined.
-    @Column(name = "seller_id")
-    private Long sellerId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "seller_id", foreignKey = @ForeignKey(name = "fk_products_seller"))
+    private UserAccount seller;
 
     @Column(nullable = false)
     private String name;

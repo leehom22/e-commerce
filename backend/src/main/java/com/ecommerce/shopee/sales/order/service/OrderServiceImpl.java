@@ -138,7 +138,9 @@ public class OrderServiceImpl implements OrderService {
                 // Snapshot product & variant details
                 item.setProductName(variant.getProduct().getName());
                 item.setSku(variant.getSku());
-                item.setSellerId(variant.getProduct().getSellerId() != null ? variant.getProduct().getSellerId() : 0L);
+                item.setSellerId(variant.getProduct().getSeller() != null
+                        ? variant.getProduct().getSeller().getId()
+                        : 0L);
 
                 String variantDetails = "";
                 if (variant.getColor() != null && !variant.getColor().isBlank()) {
