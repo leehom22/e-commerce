@@ -18,6 +18,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.ecommerce.shopee.auth.dto.LoginResponse;
 import com.ecommerce.shopee.auth.dto.RefreshTokenRequest;
+import com.ecommerce.shopee.auth.exception.runtimeException.ExpiredRefreshTokenException;
 import com.ecommerce.shopee.auth.exception.runtimeException.RefreshTokenReuseException;
 import com.ecommerce.shopee.auth.refreshToken.RefreshToken;
 import com.ecommerce.shopee.auth.refreshToken.RefreshTokenRepository;
@@ -88,6 +89,21 @@ class AuthServiceImplTest {
 
         verify(refreshTokenRepository).revokeAllActiveByUserAccountId(42L, org.mockito.ArgumentMatchers.any());
         verify(authTokenService, never()).issueLoginResponse(oldToken.getUserAccount());
+    }
+
+    @Test
+    void expiredRefreshTokenIsRevokedAndRejectedAsExpired() {
+        String oldValue = "expired-token";
+        RefreshToken oldToken = activeToken(oldValue);
+        oldToken.setExpiresAt(LocalDateTime.now().minusSeconds(1));
+        when(refreshTokenRepository.findByTokenHashForUpdate(RefreshToken.hashToken(oldValue)))
+                .thenReturn(Optional.of(oldToken));
+
+        assertThrows(ExpiredRefreshTokenException.class,
+                () -> service.refreshAccessToken(new RefreshTokenRequest(oldValue)));
+
+        assertNotNull(oldToken.getRevokedAt());
+        verify(refreshTokenRepository).save(oldToken);
     }
 
     @Test

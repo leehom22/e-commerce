@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 import com.ecommerce.shopee.sales.order.entity.Order;
 import com.ecommerce.shopee.sales.payment.dto.PaymentMethod;
 import com.ecommerce.shopee.sales.payment.dto.PaymentStatus;
-import com.ecommerce.shopee.common.exception.ResourceConflictException;
+import com.ecommerce.shopee.sales.payment.exception.InvalidPaymentTransitionException;
 
 @Entity
 @Table(name = "payments", indexes = {
@@ -47,7 +47,7 @@ public class Payment {
 
     public void transitionTo(PaymentStatus nextStatus) {
         if (nextStatus == null || !canTransitionTo(nextStatus)) {
-            throw new ResourceConflictException(
+            throw new InvalidPaymentTransitionException(
                     "Invalid payment status transition from " + status + " to " + nextStatus);
         }
         status = nextStatus;

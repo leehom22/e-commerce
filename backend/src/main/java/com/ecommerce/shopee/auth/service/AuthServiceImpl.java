@@ -12,6 +12,7 @@ import com.ecommerce.shopee.auth.dto.RefreshTokenRequest;
 import com.ecommerce.shopee.auth.dto.RegisterRequest;
 import com.ecommerce.shopee.auth.exception.runtimeException.AccountDisabledException;
 import com.ecommerce.shopee.auth.exception.runtimeException.EmailAlreadyRegisteredException;
+import com.ecommerce.shopee.auth.exception.runtimeException.ExpiredRefreshTokenException;
 import com.ecommerce.shopee.auth.exception.runtimeException.InvalidCredentialsException;
 import com.ecommerce.shopee.auth.exception.runtimeException.InvalidRefreshTokenException;
 import com.ecommerce.shopee.auth.exception.runtimeException.RefreshTokenReuseException;
@@ -22,6 +23,7 @@ import com.ecommerce.shopee.auth.role.RoleRepository;
 import com.ecommerce.shopee.auth.role.type.RoleType;
 import com.ecommerce.shopee.auth.role.userRole.UserRole;
 import com.ecommerce.shopee.auth.role.userRole.UserRoleRepository;
+import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
 import com.ecommerce.shopee.user.mapper.UserMapper;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 import com.ecommerce.shopee.user.userAccount.UserAccountRepository;
@@ -78,7 +80,7 @@ public class AuthServiceImpl implements AuthService {
         // Assign default CUSTOMER role
         Role userRole = roleRepository
                 .findByName(RoleType.CUSTOMER)
-                .orElseThrow(() -> new RuntimeException("CUSTOMER role not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("CUSTOMER role not found"));
 
         UserRole userRoleMapping = new UserRole();
 
@@ -151,7 +153,7 @@ public class AuthServiceImpl implements AuthService {
         if (!refreshToken.getExpiresAt().isAfter(now)) {
             refreshToken.setRevokedAt(now);
             refreshTokenRepository.save(refreshToken);
-            throw new InvalidRefreshTokenException("Refresh token expired");
+            throw new ExpiredRefreshTokenException("Refresh token expired");
         }
 
         if (Boolean.FALSE.equals(userAccount.getEnabled()) || Boolean.TRUE.equals(userAccount.getLocked())) {

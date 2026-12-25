@@ -1,4 +1,11 @@
 package com.ecommerce.shopee.common.exception;
 
-public record ErrorResponse(int status, String message) {
+import java.time.LocalDateTime;
+
+public record ErrorResponse(
+        boolean success,
+        String code,
+        int status,
+        String message,
+        LocalDateTime timestamp) {
 }

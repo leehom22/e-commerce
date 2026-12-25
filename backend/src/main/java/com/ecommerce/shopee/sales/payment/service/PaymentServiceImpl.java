@@ -1,7 +1,7 @@
 package com.ecommerce.shopee.sales.payment.service;
 
 import com.ecommerce.shopee.common.exception.ResourceNotFoundException;
-import com.ecommerce.shopee.common.exception.ResourceConflictException;
+import com.ecommerce.shopee.sales.payment.exception.InvalidPaymentTransitionException;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -61,7 +61,7 @@ public class PaymentServiceImpl implements PaymentService {
         Payment payment = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Payment not found: " + id));
         if (request.status() == PaymentStatus.PAID) {
-            throw new ResourceConflictException("Payment can only be marked paid by verified gateway confirmation");
+            throw new InvalidPaymentTransitionException("Payment can only be marked paid by verified gateway confirmation");
         }
         PaymentStatus previousStatus = payment.getStatus();
         payment.transitionTo(request.status());

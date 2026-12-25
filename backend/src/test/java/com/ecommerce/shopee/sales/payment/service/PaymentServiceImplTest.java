@@ -1,6 +1,7 @@
 package com.ecommerce.shopee.sales.payment.service;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -17,6 +18,7 @@ import com.ecommerce.shopee.sales.order.repository.OrderRepository;
 import com.ecommerce.shopee.sales.payment.Payment;
 import com.ecommerce.shopee.sales.payment.dto.PaymentStatus;
 import com.ecommerce.shopee.sales.payment.dto.PaymentStatusRequest;
+import com.ecommerce.shopee.sales.payment.exception.InvalidPaymentTransitionException;
 import com.ecommerce.shopee.sales.payment.mapper.PaymentMapper;
 import com.ecommerce.shopee.sales.payment.repository.PaymentRepository;
 
@@ -45,5 +47,17 @@ class PaymentServiceImplTest {
         service.updateStatus(7L, new PaymentStatusRequest(PaymentStatus.PAID));
 
         verify(eventPublisher).publishEvent(new PaymentStatusChangedEvent(42L, PaymentStatus.PENDING, PaymentStatus.PAID));
+    }
+
+    @Test
+    void updateStatusRejectsPaidWithoutVerifiedGatewayConfirmation() {
+        Payment payment = Payment.builder()
+                .id(8L)
+                .status(PaymentStatus.PENDING)
+                .build();
+        when(repository.findById(8L)).thenReturn(Optional.of(payment));
+
+        assertThrows(InvalidPaymentTransitionException.class,
+                () -> service.updateStatus(8L, new PaymentStatusRequest(PaymentStatus.PAID)));
     }
 }
