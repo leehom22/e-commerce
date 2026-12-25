@@ -1,7 +1,6 @@
 package com.ecommerce.shopee.auth.service;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -14,6 +13,8 @@ import com.ecommerce.shopee.auth.dto.RegisterRequest;
 import com.ecommerce.shopee.auth.exception.runtimeException.AccountDisabledException;
 import com.ecommerce.shopee.auth.exception.runtimeException.EmailAlreadyRegisteredException;
 import com.ecommerce.shopee.auth.exception.runtimeException.InvalidCredentialsException;
+import com.ecommerce.shopee.auth.exception.runtimeException.InvalidRefreshTokenException;
+import com.ecommerce.shopee.auth.exception.runtimeException.RefreshTokenReuseException;
 import com.ecommerce.shopee.auth.refreshToken.RefreshToken;
 import com.ecommerce.shopee.auth.refreshToken.RefreshTokenRepository;
 import com.ecommerce.shopee.auth.role.Role;
@@ -21,7 +22,6 @@ import com.ecommerce.shopee.auth.role.RoleRepository;
 import com.ecommerce.shopee.auth.role.type.RoleType;
 import com.ecommerce.shopee.auth.role.userRole.UserRole;
 import com.ecommerce.shopee.auth.role.userRole.UserRoleRepository;
-import com.ecommerce.shopee.auth.security.JwtService;
 import com.ecommerce.shopee.user.mapper.UserMapper;
 import com.ecommerce.shopee.user.userAccount.UserAccount;
 import com.ecommerce.shopee.user.userAccount.UserAccountRepository;
@@ -38,7 +38,6 @@ public class AuthServiceImpl implements AuthService {
     private final RoleRepository roleRepository;
     private final UserRoleRepository userRoleRepository;
     private final RefreshTokenRepository refreshTokenRepository;
-    private final JwtService jwtService;
     private final UserMapper userMapper;
     private final AuthTokenService authTokenService;
 
@@ -129,64 +128,59 @@ public class AuthServiceImpl implements AuthService {
     // REFRESH ACCESS TOKEN
     // =========================================================
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = {
+            InvalidRefreshTokenException.class,
+            RefreshTokenReuseException.class,
+            AccountDisabledException.class
+    })
     public LoginResponse refreshAccessToken(
         RefreshTokenRequest request
     ) {
-        // 1. Find refresh token 
-        RefreshToken refreshToken =
-                        refreshTokenRepository.findByToken(request.getRefreshToken()
-                )
-                // TODO: Custom exception 
-                .orElseThrow(() -> new RuntimeException("Invalid refresh token"));
+        String tokenHash = hashRefreshTokenRequest(request);
+        RefreshToken refreshToken = refreshTokenRepository.findByTokenHashForUpdate(tokenHash)
+                .orElseThrow(() -> new InvalidRefreshTokenException("Invalid refresh token"));
 
-        // 2. Check expiration
-        if (refreshToken.getExpiresAt().isBefore(LocalDateTime.now())) {
-                refreshTokenRepository.delete(refreshToken);
-                // TODO: Custome exception
-                throw new RuntimeException("Refresh token expires");
-        }
-
-        // Get user
+        LocalDateTime now = LocalDateTime.now();
         UserAccount userAccount = refreshToken.getUserAccount();
 
-        // 4. Check account
-        if(Boolean.FALSE.equals(userAccount.getEnabled())) {
-                throw new RuntimeException("Account is disabled");
-        };
+        if (refreshToken.getRevokedAt() != null) {
+            refreshTokenRepository.revokeAllActiveByUserAccountId(userAccount.getId(), now);
+            throw new RefreshTokenReuseException("Refresh token reuse detected; all sessions were revoked");
+        }
 
-        // 5. Generate NEW access token 
-        String newAccessToken = jwtService.generateToken(
-                userAccount.getId(), userAccount.getEmail());
+        if (!refreshToken.getExpiresAt().isAfter(now)) {
+            refreshToken.setRevokedAt(now);
+            refreshTokenRepository.save(refreshToken);
+            throw new InvalidRefreshTokenException("Refresh token expired");
+        }
 
-        // 6. Return response
-        return createLoginResponse(
-                userAccount,
-                newAccessToken,
-                refreshToken.getToken()
-        );
+        if (Boolean.FALSE.equals(userAccount.getEnabled()) || Boolean.TRUE.equals(userAccount.getLocked())) {
+            refreshTokenRepository.revokeAllActiveByUserAccountId(userAccount.getId(), now);
+            throw new AccountDisabledException("Account is disabled or locked");
+        }
+
+        refreshToken.setRevokedAt(now);
+        refreshTokenRepository.save(refreshToken);
+
+        return authTokenService.issueLoginResponse(userAccount);
     }
 
-    // =========================================================
-    // HELPER
-    // =========================================================
-    private LoginResponse createLoginResponse(
-        UserAccount userAccount,
-        String accessToken,
-        String refreshToken
-    ) {
-        List<String> roles = userRoleRepository.findByUserAccountId(userAccount.getId())
-                                .stream()
-                                .map(userRole -> userRole.getRole().getName().name()).toList();
-
-        LoginResponse response = new LoginResponse();
-
-        response.setAccessToken(accessToken);
-        response.setRefreshToken(refreshToken);
-        response.setUserId(userAccount.getId());
-        response.setEmail(userAccount.getEmail());
-        response.setRoles(roles);
-
-        return response;
+    @Override
+    @Transactional
+    public void logout(RefreshTokenRequest request) {
+        refreshTokenRepository.findByTokenHashForUpdate(hashRefreshTokenRequest(request))
+                .filter(refreshToken -> refreshToken.getRevokedAt() == null)
+                .ifPresent(refreshToken -> {
+                    refreshToken.setRevokedAt(LocalDateTime.now());
+                    refreshTokenRepository.save(refreshToken);
+                });
     }
+
+    private String hashRefreshTokenRequest(RefreshTokenRequest request) {
+        if (request == null || request.getRefreshToken() == null || request.getRefreshToken().isBlank()) {
+            throw new InvalidRefreshTokenException("Refresh token is required");
+        }
+        return RefreshToken.hashToken(request.getRefreshToken());
+    }
+
 }

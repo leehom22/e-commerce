@@ -42,7 +42,7 @@ public class OrderLifecycleEventListener {
             if (order.getStatus() != OrderStatus.REFUNDED) {
                 order.transitionTo(OrderStatus.REFUNDED);
                 orderRepository.save(order);
-            }
+            }   
         }
     }
 

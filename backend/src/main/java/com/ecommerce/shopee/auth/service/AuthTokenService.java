@@ -1,8 +1,9 @@
 package com.ecommerce.shopee.auth.service;
 
 import java.time.LocalDateTime;
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.List;
-import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +19,8 @@ import com.ecommerce.shopee.user.userAccount.UserAccountRepository;
 
 @Service
 public class AuthTokenService {
+
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private final UserAccountRepository userAccountRepository;
     private final RefreshTokenRepository refreshTokenRepository;
@@ -40,15 +43,26 @@ public class AuthTokenService {
         UserAccount userAccount = userAccountRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User account not found"));
 
+        return issueLoginResponse(userAccount);
+    }
+
+    public LoginResponse issueLoginResponse(UserAccount userAccount) {
         String accessToken = jwtService.generateToken(userAccount.getId(), userAccount.getEmail());
-        String refreshTokenValue = UUID.randomUUID().toString();
+        String refreshTokenValue = generateRefreshTokenValue();
 
         RefreshToken refreshToken = new RefreshToken();
         refreshToken.setUserAccount(userAccount);
-        refreshToken.setToken(refreshTokenValue);
+        refreshToken.setTokenHash(RefreshToken.hashToken(refreshTokenValue));
         refreshToken.setExpiresAt(LocalDateTime.now().plusDays(7));
         refreshTokenRepository.save(refreshToken);
 
+        return createLoginResponse(userAccount, accessToken, refreshTokenValue);
+    }
+
+    public LoginResponse createLoginResponse(
+            UserAccount userAccount,
+            String accessToken,
+            String refreshTokenValue) {
         List<String> roles = userRoleRepository.findByUserAccountId(userAccount.getId())
                 .stream()
                 .map(userRole -> userRole.getRole().getName().name())
@@ -61,5 +75,11 @@ public class AuthTokenService {
         response.setEmail(userAccount.getEmail());
         response.setRoles(roles);
         return response;
+    }
+
+    private String generateRefreshTokenValue() {
+        byte[] randomBytes = new byte[32];
+        SECURE_RANDOM.nextBytes(randomBytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
     }
 }

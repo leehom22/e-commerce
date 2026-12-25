@@ -57,4 +57,11 @@ public class AuthController {
           return ResponseEntity.ok(response);
      }
 
+     @Operation(summary = "Log out a session", description = "Revokes the refresh token for the current session")
+     @PostMapping("/logout")
+     public ResponseEntity<Void> logout(@RequestBody RefreshTokenRequest request) {
+          authService.logout(request);
+          return ResponseEntity.noContent().build();
+     }
+
 }

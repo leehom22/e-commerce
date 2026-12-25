@@ -3,6 +3,8 @@ package com.ecommerce.shopee.common;
 import com.ecommerce.shopee.auth.exception.runtimeException.AccountDisabledException;
 import com.ecommerce.shopee.auth.exception.runtimeException.EmailAlreadyRegisteredException;
 import com.ecommerce.shopee.auth.exception.runtimeException.InvalidCredentialsException;
+import com.ecommerce.shopee.auth.exception.runtimeException.InvalidRefreshTokenException;
+import com.ecommerce.shopee.auth.exception.runtimeException.RefreshTokenReuseException;
 import com.ecommerce.shopee.common.exception.ErrorResponse;
 import com.ecommerce.shopee.common.exception.InsufficientStockException;
 import com.ecommerce.shopee.common.exception.ResourceConflictException;
@@ -35,6 +37,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<ErrorResponse> handleInvalidCredentials(InvalidCredentialsException ex) {
+        return response(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
+    @ExceptionHandler({InvalidRefreshTokenException.class, RefreshTokenReuseException.class})
+    public ResponseEntity<ErrorResponse> handleInvalidRefreshToken(RuntimeException ex) {
         return response(HttpStatus.UNAUTHORIZED, ex.getMessage());
     }
 

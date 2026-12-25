@@ -1,6 +1,10 @@
 package com.ecommerce.shopee.auth.refreshToken;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
+import java.util.HexFormat;
 
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -25,8 +29,8 @@ import lombok.NoArgsConstructor;
 @Table(name = "refresh_token",
     uniqueConstraints = {
         @UniqueConstraint(
-            name = "uk_refresh_token_token",
-            columnNames = "token"
+            name = "uk_refresh_token_hash",
+            columnNames = "token_hash"
         )
     }
 )
@@ -43,11 +47,14 @@ public class RefreshToken {
     @JoinColumn(name = "user_id", nullable = false)
     private UserAccount userAccount;
 
-    @Column(nullable = false, unique = true, length = 500)
-    private String token;
+    @Column(name = "token_hash", nullable = false, length = 64)
+    private String tokenHash;
 
     @Column(name = "expires_at",nullable = false)
     private LocalDateTime expiresAt;
+
+    @Column(name = "revoked_at")
+    private LocalDateTime revokedAt;
 
     @CreationTimestamp
     @Column(name = "created_at",nullable = false, updatable = false)
@@ -56,5 +63,15 @@ public class RefreshToken {
     @PrePersist
     protected void onCreate(){
         createdAt = LocalDateTime.now();
+    }
+
+    public static String hashToken(String token) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(token.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-256 is not available", exception);
+        }
     }
 }
