@@ -50,13 +50,13 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public List<UserResponse> getAllUsers() {
-        return userAccountRepository.findAll().stream().map(userMapper::toResponse).toList();
+        return userAccountRepository.findAllWithProfile().stream().map(userMapper::toResponse).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public UserResponse getUserById(Long userId) {
-        UserAccount userAccount = userAccountRepository.findById(userId)
+        UserAccount userAccount = userAccountRepository.findWithProfileById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User account not found"));
         return userMapper.toResponse(userAccount);
     }
