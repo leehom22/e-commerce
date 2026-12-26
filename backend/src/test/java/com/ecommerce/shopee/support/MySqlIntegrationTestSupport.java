@@ -7,6 +7,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 @Testcontainers(disabledWithoutDocker = true)
+@org.springframework.test.annotation.DirtiesContext(classMode = org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 public abstract class MySqlIntegrationTestSupport {
 
     @Container
@@ -17,6 +18,10 @@ public abstract class MySqlIntegrationTestSupport {
 
     @DynamicPropertySource
     protected static void configureDataSource(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
+        registry.add("spring.datasource.username", MYSQL::getUsername);
+        registry.add("spring.datasource.password", MYSQL::getPassword);
+        registry.add("spring.datasource.driver-class-name", () -> "com.mysql.cj.jdbc.Driver");
         registry.add("DB_URL", MYSQL::getJdbcUrl);
         registry.add("DB_USERNAME", MYSQL::getUsername);
         registry.add("DB_PASSWORD", MYSQL::getPassword);

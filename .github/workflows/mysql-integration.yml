@@ -1,0 +1,27 @@
+name: MySQL integration
+on:
+  push:
+    paths: ['backend/**', '.github/workflows/mysql-integration.yml']
+  pull_request:
+    paths: ['backend/**', '.github/workflows/mysql-integration.yml']
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - run: docker info
+      - run: mvn -B -f backend/pom.xml -Dtest=MySqlWorkflowIntegrationTest test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mysql-test-results
+          path: backend/target/surefire-reports/
