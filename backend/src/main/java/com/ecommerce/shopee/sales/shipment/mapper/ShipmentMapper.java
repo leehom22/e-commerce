@@ -10,6 +10,7 @@ import com.ecommerce.shopee.sales.shipment.dto.ShipmentResponse;
 @Mapper (componentModel = "spring")
 public interface ShipmentMapper {
     @Mapping (target = "id", ignore = true)
+    @Mapping(target = "version", ignore = true)
     @Mapping(target = "order", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "shippedAt", ignore = true)

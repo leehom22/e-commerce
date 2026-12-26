@@ -16,6 +16,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import com.ecommerce.shopee.common.exception.ResourceConflictException;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -36,6 +38,10 @@ public class Shipment {
     @GeneratedValue (strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    @Column(nullable = false)
+    private Long version;
+
     @ManyToOne (fetch = FetchType.LAZY, optional = false)
     @JoinColumn (name = "order_id", nullable = false)
     private Order order;
@@ -51,6 +57,35 @@ public class Shipment {
 
     private LocalDateTime shippedAt;
     private LocalDateTime deliveredAt;
+
+    public void transitionTo(ShipmentStatus nextStatus) {
+        if (nextStatus == null) {
+            throw new ResourceConflictException("Shipment status is required");
+        }
+        ShipmentStatus current = status == null ? ShipmentStatus.PENDING : status;
+        if (current == nextStatus) {
+            return;
+        }
+        boolean allowed = switch (current) {
+            case PENDING -> nextStatus == ShipmentStatus.SHIPPED || nextStatus == ShipmentStatus.FAILED;
+            case SHIPPED -> nextStatus == ShipmentStatus.IN_TRANSIT || nextStatus == ShipmentStatus.DELIVERED
+                    || nextStatus == ShipmentStatus.FAILED || nextStatus == ShipmentStatus.RETURNED;
+            case IN_TRANSIT -> nextStatus == ShipmentStatus.DELIVERED || nextStatus == ShipmentStatus.FAILED
+                    || nextStatus == ShipmentStatus.RETURNED;
+            case DELIVERED, FAILED -> nextStatus == ShipmentStatus.RETURNED;
+            case RETURNED -> false;
+        };
+        if (!allowed) {
+            throw new ResourceConflictException("Invalid shipment status transition from " + current + " to " + nextStatus);
+        }
+        status = nextStatus;
+        if (nextStatus == ShipmentStatus.SHIPPED && shippedAt == null) {
+            shippedAt = LocalDateTime.now();
+        }
+        if (nextStatus == ShipmentStatus.DELIVERED && deliveredAt == null) {
+            deliveredAt = LocalDateTime.now();
+        }
+    }
 
     @PrePersist 
     void prePersist() {

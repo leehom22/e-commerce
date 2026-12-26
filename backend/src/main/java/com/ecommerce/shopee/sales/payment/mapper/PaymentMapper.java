@@ -10,6 +10,7 @@ import com.ecommerce.shopee.sales.payment.dto.PaymentResponse;
 @Mapper (componentModel = "spring")
 public interface PaymentMapper {
     @Mapping (target = "id", ignore = true)
+    @Mapping(target = "version", ignore = true)
     @Mapping(target = "order", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "paidAt", ignore = true)

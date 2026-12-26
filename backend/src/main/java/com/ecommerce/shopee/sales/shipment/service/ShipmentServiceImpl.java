@@ -1,6 +1,5 @@
 package com.ecommerce.shopee.sales.shipment.service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.context.ApplicationEventPublisher;
@@ -65,11 +64,7 @@ public class ShipmentServiceImpl implements ShipmentService{
         Shipment shipment = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Shipment not found: " + id));
         ShipmentStatus previousStatus = shipment.getStatus();
-        shipment.setStatus(request.status());
-        if (request.status() == ShipmentStatus.SHIPPED && shipment.getShippedAt() == null)
-            shipment.setShippedAt(LocalDateTime.now());
-        if (request.status() == ShipmentStatus.DELIVERED && shipment.getDeliveredAt() == null)
-            shipment.setDeliveredAt(LocalDateTime.now());
+        shipment.transitionTo(request.status());
         Shipment saved = repository.save(shipment);
         if (previousStatus != request.status()) {
             eventPublisher.publishEvent(
