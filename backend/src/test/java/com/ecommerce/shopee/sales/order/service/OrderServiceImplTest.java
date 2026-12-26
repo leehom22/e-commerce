@@ -42,6 +42,10 @@ import com.ecommerce.shopee.sales.order.dto.UpdateOrderStatusRequest;
 import com.ecommerce.shopee.sales.order.entity.Order;
 import com.ecommerce.shopee.sales.order.entity.OrderStatus;
 import com.ecommerce.shopee.sales.order.mapper.OrderMapper;
+import com.ecommerce.shopee.sales.order.component.OrderItemFactory;
+import com.ecommerce.shopee.sales.order.component.OrderPricingCalculator;
+import com.ecommerce.shopee.sales.order.component.OrderInventoryCoordinator;
+import com.ecommerce.shopee.sales.order.component.OrderCouponCoordinator;
 import com.ecommerce.shopee.sales.order.repository.OrderRepository;
 import com.ecommerce.shopee.sales.orderItem.dto.OrderItemRequest;
 import com.ecommerce.shopee.sales.orderItem.entity.OrderItem;
@@ -82,13 +86,11 @@ class OrderServiceImplTest {
                 orderRepository,
                 addressRepository,
                 userAccountRepository,
-                couponRepository,
-                couponRedemptionRepository,
                 orderMapper,
-                orderItemMapper,
-                productVariantRepository,
-                productImageRepository,
-                inventoryService);
+                new OrderItemFactory(productVariantRepository, productImageRepository, orderItemMapper),
+                new OrderPricingCalculator(),
+                new OrderInventoryCoordinator(inventoryService),
+                new OrderCouponCoordinator(couponRepository, couponRedemptionRepository));
     }
 
     @Test
@@ -143,8 +145,6 @@ class OrderServiceImplTest {
                 1L,
                 2L,
                 55L,
-                new BigDecimal("5.00"),
-                new BigDecimal("1.00"),
                 List.of(itemRequest(10L, 2)));
         stubOrderDependencies(10L);
 
@@ -181,8 +181,6 @@ class OrderServiceImplTest {
                 1L,
                 2L,
                 55L,
-                new BigDecimal("5.00"),
-                new BigDecimal("1.00"),
                 List.of(itemRequest(10L, 1)));
         stubOrderDependencies(10L);
 
@@ -261,17 +259,13 @@ class OrderServiceImplTest {
                 1L,
                 2L,
                 null,
-                new BigDecimal("5.00"),
-                new BigDecimal("1.00"),
                 List.of(items));
     }
 
     private OrderItemRequest itemRequest(Long variantId, int quantity) {
         OrderItemRequest item = new OrderItemRequest();
         item.setVariantId(variantId);
-        item.setPrice(new BigDecimal("25.00"));
         item.setQuantity(quantity);
-        item.setDiscount(BigDecimal.ZERO);
         return item;
     }
 
@@ -297,9 +291,7 @@ class OrderServiceImplTest {
         when(orderItemMapper.toEntity(any(OrderItemRequest.class))).thenAnswer(inv -> {
             OrderItemRequest req = inv.getArgument(0);
             OrderItem item = new OrderItem();
-            item.setPrice(req.getPrice());
             item.setQuantity(req.getQuantity());
-            item.setDiscount(req.getDiscount());
             return item;
         });
 
@@ -317,6 +309,7 @@ class OrderServiceImplTest {
             variant.setId(variantId);
             variant.setSku("SKU-" + variantId);
             variant.setProduct(product);
+            variant.setPrice(new BigDecimal("25.00"));
             variants.add(variant);
 
             ProductImage primaryImage = new ProductImage();
