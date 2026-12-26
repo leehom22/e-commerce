@@ -26,6 +26,7 @@ import com.ecommerce.shopee.user.userAccount.UserAccount;
 @Tag(name = "Addresses", description = "Endpoints for managing user addresses")
 @RestController
 @RequestMapping("/api/public/users/{userId}/addresses")
+@org.springframework.security.access.prepost.PreAuthorize("#userId == authentication.principal.id")
 public class AddressController {
 
     private final AddressService addressService;

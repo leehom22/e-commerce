@@ -28,6 +28,11 @@ import com.ecommerce.shopee.sales.payment.exception.InvalidPaymentTransitionExce
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(org.springframework.security.access.AccessDeniedException ex) {
+        return response(HttpStatus.FORBIDDEN, "ACCESS_DENIED", "Access denied");
+    }
+
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

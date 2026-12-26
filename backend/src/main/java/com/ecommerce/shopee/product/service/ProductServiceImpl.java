@@ -49,7 +49,7 @@ public class ProductServiceImpl implements ProductService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + sellerId));
 
         if (!seller.hasRole(RoleType.SELLER)) {
-            throw new RuntimeException("User is not a seller");
+            throw new org.springframework.security.access.AccessDeniedException("User is not a seller");
         }
 
         Product product = productMapper.toEntity(request);
@@ -103,7 +103,7 @@ public class ProductServiceImpl implements ProductService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + currentUserId));
 
         if (product.getSeller() != null && !product.getSeller().getId().equals(currentUserId) && !user.hasRole(RoleType.ADMIN)) {
-            throw new RuntimeException("You do not have permission to modify this product");
+            throw new org.springframework.security.access.AccessDeniedException("You do not have permission to modify this product");
         }
 
         productMapper.updateEntity(request, product);
@@ -125,7 +125,7 @@ public class ProductServiceImpl implements ProductService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + currentUserId));
 
         if (product.getSeller() != null && !product.getSeller().getId().equals(currentUserId) && !user.hasRole(RoleType.ADMIN)) {
-            throw new RuntimeException("You do not have permission to delete this product");
+            throw new org.springframework.security.access.AccessDeniedException("You do not have permission to delete this product");
         }
 
         productRepository.delete(product);

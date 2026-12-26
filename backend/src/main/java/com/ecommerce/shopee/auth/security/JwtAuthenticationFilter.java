@@ -66,7 +66,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 .findByEmail(email)
                 .orElse(null);
 
-        if (userAccount == null) {
+        if (userAccount == null || !Boolean.TRUE.equals(userAccount.getEnabled())
+                || Boolean.TRUE.equals(userAccount.getLocked())) {
             filterChain.doFilter(request, response);
             return;
         }
